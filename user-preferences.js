@@ -39,6 +39,8 @@ function sanitizePreferences(input) {
     followedGames: uniqueStrings(input.followedGames, 50, 120, idPattern),
     bookmarks: uniqueStrings(input.bookmarks, 2000, 120, idPattern),
     readNews: uniqueStrings(input.readNews, 5000, 120, idPattern),
+    watchKeywords: uniqueStrings(input.watchKeywords, 20, 24),
+    usedCoupons: uniqueStrings(input.usedCoupons, 100, 40),
     tasks,
     userPosts,
     recentSearches: uniqueStrings(input.recentSearches, 5, 80),

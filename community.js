@@ -130,6 +130,8 @@
       followedGames: unique(local.followedGames, remote.followedGames, 50),
       bookmarks: unique(local.bookmarks, remote.bookmarks, 2000),
       readNews: unique(local.readNews, remote.readNews, 5000),
+      watchKeywords: unique(local.watchKeywords, remote.watchKeywords, 20),
+      usedCoupons: unique(local.usedCoupons, remote.usedCoupons, 100),
       tasks: { ...(remote.tasks || {}), ...(local.tasks || {}) },
       userPosts: [...posts.values()].sort((left, right) => String(right.createdAt || "").localeCompare(String(left.createdAt || ""))).slice(0, 100),
       recentSearches: unique(local.recentSearches, remote.recentSearches, 5),
@@ -245,14 +247,62 @@
     return `<button class="community-chip ${selected ? "selected" : ""}" type="button" data-action="community-type" data-type="${type}" aria-pressed="${selected}">${label}</button>`;
   }
 
+  function authorBadgeFor(authorId) {
+    if (!authorId) return "";
+    const authored = state.feedPosts.filter((post) => post.author?.id === authorId);
+    if (!authored.length) return "";
+    const guidePosts = authored.filter((post) => post.type === "guide");
+    const totalLikes = authored.reduce((sum, post) => sum + (post.likesCount || 0), 0);
+    if (guidePosts.some((post) => (post.likesCount || 0) >= 3) || guidePosts.length >= 2) {
+      return `<span class="contributor-badge is-guide">공략 작성자</span>`;
+    }
+    if (totalLikes >= 5) return `<span class="contributor-badge is-helper">도움왕</span>`;
+    if (authored.length >= 3) return `<span class="contributor-badge is-active">활발한 유저</span>`;
+    return "";
+  }
+
+  function renderFormattedBody(rawText) {
+    const formatInline = (line) => escapeHTML(line)
+      .replace(/\*\*([^*\n]{1,120})\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`\n]{1,80})`/g, "<code>$1</code>");
+    const lines = String(rawText || "").replace(/\r\n?/g, "\n").split("\n");
+    const html = [];
+    let listItems = [];
+    const flushList = () => {
+      if (!listItems.length) return;
+      html.push(`<ul>${listItems.map((item) => `<li>${formatInline(item)}</li>`).join("")}</ul>`);
+      listItems = [];
+    };
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushList();
+        continue;
+      }
+      if (/^#{2,3}\s+/.test(trimmed)) {
+        flushList();
+        html.push(`<h3>${formatInline(trimmed.replace(/^#{2,3}\s+/, ""))}</h3>`);
+      } else if (/^(?:[-*•])\s+/.test(trimmed)) {
+        listItems.push(trimmed.replace(/^(?:[-*•])\s+/, ""));
+      } else {
+        flushList();
+        html.push(`<p>${formatInline(trimmed)}</p>`);
+      }
+    }
+    flushList();
+    return html.join("") || `<p>${escapeHTML(rawText || "")}</p>`;
+  }
+
   function renderPostCard(post) {
     const typeName = typeNames[post.type] || "게시글";
-    const excerpt = String(post.body || "").replace(/\s+/g, " ").slice(0, 150);
+    const excerpt = String(post.body || "").replace(/[#*`]/g, "").replace(/\s+/g, " ").slice(0, 150);
+    const badge = authorBadgeFor(post.author?.id);
+    const hasImages = Array.isArray(post.images) && post.images.length > 0;
     return `<article class="community-post-card">
-      <div class="community-post-meta"><span class="community-type-badge type-${escapeHTML(post.type)}">${escapeHTML(typeName)}</span><span>${escapeHTML(gameName(post.gameId))}</span><span>${escapeHTML(post.author?.displayName || "게스트")}</span><time>${escapeHTML(formatDate(post.createdAt))}</time></div>
+      <div class="community-post-meta"><span class="community-type-badge type-${escapeHTML(post.type)}">${escapeHTML(typeName)}</span><span>${escapeHTML(gameName(post.gameId))}</span><span>${escapeHTML(post.author?.displayName || "게스트")}</span>${badge}<time>${escapeHTML(formatDate(post.createdAt))}</time></div>
       <a class="community-post-main" href="${escapeHTML(linkToPost(post))}"><h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(excerpt)}</p></a>
       ${post.tags?.length ? `<div class="community-tags">${post.tags.map((tag) => `<span>#${escapeHTML(tag)}</span>`).join("")}</div>` : ""}
-      <div class="community-post-stats"><span>♡ ${post.likesCount || 0}</span><span>댓글 ${post.commentCount || 0}</span>${post.official ? `<span class="community-linked-source">공식 공지 연결</span>` : ""}</div>
+      <div class="community-post-stats"><span>♡ ${post.likesCount || 0}</span><span>댓글 ${post.commentCount || 0}</span>${hasImages ? `<span class="community-image-chip">이미지 ${post.images.length}</span>` : ""}${post.official ? `<span class="community-linked-source">공식 공지 연결</span>` : ""}</div>
     </article>`;
   }
 
@@ -370,9 +420,13 @@
       : isSuspended()
         ? renderSuspensionNotice()
         : `<form id="community-comment-form" data-post-id="${escapeHTML(post.id)}" class="community-comment-form"><label class="visually-hidden" for="community-comment-body">댓글</label><textarea id="community-comment-body" name="body" rows="3" maxlength="1000" placeholder="댓글을 입력하세요" required></textarea><button class="primary-button" type="submit">댓글 등록</button></form>`;
+    const imagesGallery = Array.isArray(post.images) && post.images.length
+      ? `<div class="community-detail-gallery">${post.images.map((imgUrl, idx) => `<a href="${escapeHTML(imgUrl)}" target="_blank" rel="noopener noreferrer" aria-label="첨부 이미지 ${idx + 1} 원본 보기"><img src="${escapeHTML(imgUrl)}" alt="첨부 이미지 ${idx + 1}" loading="lazy" /></a>`).join("")}</div>`
+      : "";
+    const authorBadge = authorBadgeFor(post.author?.id);
     return `<main class="page-width game-page community-page community-detail-page"><a class="back-link" href="#/community?gameId=${encodeURIComponent(post.gameId)}">← ${escapeHTML(gameName(post.gameId))} 게시판</a>
-      <div class="community-detail-layout"><article class="community-detail-main"><div class="community-detail-title"><div class="community-post-meta"><span class="community-type-badge type-${escapeHTML(post.type)}">${escapeHTML(typeNames[post.type] || "게시글")}</span><span>${escapeHTML(gameName(post.gameId))}</span></div><h1>${escapeHTML(post.title)}</h1><div class="community-post-meta"><span>${escapeHTML(post.author?.displayName || "게스트")}</span><time>${escapeHTML(formatDate(post.updatedAt || post.createdAt))}${post.updatedAt ? " · 수정됨" : ""}</time></div></div>
-        <div class="community-detail-body">${escapeHTML(post.body)}</div>${post.tags?.length ? `<div class="community-tags">${post.tags.map((tag) => `<span>#${escapeHTML(tag)}</span>`).join("")}</div>` : ""}
+      <div class="community-detail-layout"><article class="community-detail-main"><div class="community-detail-title"><div class="community-post-meta"><span class="community-type-badge type-${escapeHTML(post.type)}">${escapeHTML(typeNames[post.type] || "게시글")}</span><span>${escapeHTML(gameName(post.gameId))}</span></div><h1>${escapeHTML(post.title)}</h1><div class="community-post-meta"><span>${escapeHTML(post.author?.displayName || "게스트")}</span>${authorBadge}<time>${escapeHTML(formatDate(post.updatedAt || post.createdAt))}${post.updatedAt ? " · 수정됨" : ""}</time></div></div>
+        <div class="community-detail-body">${renderFormattedBody(post.body)}</div>${imagesGallery}${post.tags?.length ? `<div class="community-tags">${post.tags.map((tag) => `<span>#${escapeHTML(tag)}</span>`).join("")}</div>` : ""}
         <div class="community-detail-actions"><button class="secondary-button ${post.liked ? "is-liked" : ""}" type="button" data-action="community-like" data-id="${escapeHTML(post.id)}">${post.liked ? "♥ 좋아요" : "♡ 좋아요"} ${post.likesCount || 0}</button>${post.mine ? "" : `<button class="secondary-button" type="button" data-action="community-report" data-id="${escapeHTML(post.id)}">신고</button>`}${post.mine ? `<a class="secondary-button" href="#/community/new?gameId=${encodeURIComponent(post.gameId)}&edit=${encodeURIComponent(post.id)}">수정</a><button class="secondary-button" type="button" data-action="community-delete" data-id="${escapeHTML(post.id)}">삭제</button>` : ""}</div>
         <section class="community-comments"><div class="community-list-heading"><h2>댓글 <span>${post.commentCount || 0}</span></h2></div>${commentComposer}${renderComments(post.comments || [], post.id)}</section>
       </article><aside class="community-detail-side">${official || `<section class="community-official community-no-source"><span class="page-eyebrow">COMMUNITY</span><h2>자유로운 이야기</h2><p>공식 공지에 연결된 게시글은 원문 링크와 선택한 분석 항목을 함께 표시합니다.</p></section>`}</aside></div>
@@ -383,10 +437,11 @@
     const params = routeParams();
     const editId = params.get("edit");
     const newsId = params.get("newsId");
+    const preselectedRef = params.get("ref") || "";
     const post = editId ? state.editorPost : null;
     const official = post?.official || (newsId ? (() => {
       const item = noticeById(newsId);
-      return item ? { newsId: item.id, title: item.title, url: item.url, analysisRefs: [] } : null;
+      return item ? { newsId: item.id, title: item.title, url: item.url, analysisRefs: preselectedRef ? [preselectedRef] : [] } : null;
     })() : null);
     const newsItem = official ? noticeById(official.newsId) : null;
     return { params, editId, post, official, newsItem };
@@ -413,15 +468,19 @@
       ...(newsItem.sections || []).map((section, index) => [`section-${index}`, section.heading]),
     ] : [];
     const suspended = !editId && isSuspended();
-    return `<main class="page-width game-page community-page"><a class="back-link" href="#/community?gameId=${encodeURIComponent(gameId)}">← 게시판</a><section class="community-editor"><div class="page-heading"><div><span class="page-eyebrow">${editId ? "EDIT POST" : "NEW POST"}</span><h1>${editId ? "게시글 수정" : "새 게시글"}</h1><p>공개 글은 게시 버튼을 눌렀을 때 게시판에 공개됩니다.</p></div></div>
+    const existingImages = Array.isArray(post?.images) ? post.images.join("\n") : "";
+    return `<main class="page-width game-page community-page"><a class="back-link" href="#/community?gameId=${encodeURIComponent(gameId)}">← 게시판</a><section class="community-editor"><div class="page-heading"><div><span class="page-eyebrow">${editId ? "EDIT POST" : "NEW POST"}</span><h1>${editId ? "게시글 수정" : "새 게시글"}</h1><p>공개 글은 게시 버튼을 눌렀을 때 게시판에 공개됩니다. <code>## 소제목</code>, <code>- 목록</code>, <code>**강조**</code> 서식을 지원합니다.</p></div></div>
       ${suspended ? renderSuspensionNotice() : ""}
       <form id="community-editor-form" data-edit-id="${escapeHTML(editId || "")}" data-game-id="${escapeHTML(gameId)}" data-news-id="${escapeHTML(official?.newsId || "")}">
         <div class="community-form-grid"><label>게임<select name="gameId" required>${gameCatalog().map((game) => `<option value="${escapeHTML(game.id)}" ${game.id === gameId ? "selected" : ""}>${escapeHTML(game.name)}</option>`).join("") || `<option value="aion2">아이온2</option>`}</select></label><label>글 종류<select name="type" required>${typeOrder.map((key) => `<option value="${key}" ${type === key ? "selected" : ""}>${typeNames[key]}</option>`).join("")}</select></label></div>
         <label for="community-title">제목</label><input id="community-title" name="title" type="text" maxlength="100" value="${escapeHTML(post?.title || "")}" placeholder="제목을 입력하세요" required />
-        <label for="community-body">본문</label><textarea id="community-body" name="body" rows="12" maxlength="5000" placeholder="게임 이야기를 나눠 보세요" required>${escapeHTML(post?.body || "")}</textarea>
+        <div class="community-body-label-row"><label for="community-body">본문</label><button class="text-toggle-button" type="button" data-action="community-insert-guide-template">공략 템플릿 채우기</button></div>
+        <textarea id="community-body" name="body" rows="12" maxlength="5000" placeholder="게임 이야기를 나눠 보세요 (## 소제목, - 목록, **강조** 지원)" required>${escapeHTML(post?.body || "")}</textarea>
+        <label for="community-images">이미지 URL 첨부 (선택 · 최대 4장, https:// 주소를 줄바꿈으로 입력)</label>
+        <textarea id="community-images" name="images" rows="2" maxlength="4200" placeholder="https://example.com/screenshot1.png">${escapeHTML(existingImages)}</textarea>
         <label for="community-tags-input">태그</label><input id="community-tags-input" name="tags" type="text" maxlength="200" value="${escapeHTML(existingTags)}" placeholder="쉼표로 구분해 입력 (예: 초보, 던전)" />
         ${tagSuggestions.length ? `<fieldset class="community-suggestions"><legend>공지에서 찾은 태그 후보 · 필요한 항목만 선택</legend><div>${tagSuggestions.map((tag) => `<label><input type="checkbox" name="suggestedTags" value="${escapeHTML(tag)}" ${post?.tags?.includes(tag) ? "checked" : ""} /><span>#${escapeHTML(tag)}</span></label>`).join("")}</div></fieldset>` : ""}
-        ${official ? `<section class="community-linked-notice"><span class="page-eyebrow">LINKED OFFICIAL NOTICE</span><strong>${escapeHTML(official.title || newsItem?.title || "공식 공지")}</strong><a href="${escapeHTML(official.url)}" target="_blank" rel="noopener noreferrer">원문 열기 ↗</a>${analysisOptions.length ? `<fieldset class="community-suggestions"><legend>함께 표시할 분석 항목을 선택하세요</legend><div>${analysisOptions.map(([ref, label]) => `<label><input type="checkbox" name="analysisRefs" value="${escapeHTML(ref)}" ${official.analysisRefs?.includes(ref) ? "checked" : ""} /><span>${escapeHTML(label)}</span></label>`).join("")}</div></fieldset>` : ""}</section>` : `<p class="community-form-note">이미지 첨부와 실시간 채팅은 첫 버전에서 제공하지 않습니다.</p>`}
+        ${official ? `<section class="community-linked-notice"><span class="page-eyebrow">LINKED OFFICIAL NOTICE</span><strong>${escapeHTML(official.title || newsItem?.title || "공식 공지")}</strong><a href="${escapeHTML(official.url)}" target="_blank" rel="noopener noreferrer">원문 열기 ↗</a>${analysisOptions.length ? `<fieldset class="community-suggestions"><legend>함께 표시할 분석 항목을 선택하세요</legend><div>${analysisOptions.map(([ref, label]) => `<label><input type="checkbox" name="analysisRefs" value="${escapeHTML(ref)}" ${official.analysisRefs?.includes(ref) ? "checked" : ""} /><span>${escapeHTML(label)}</span></label>`).join("")}</div></fieldset>` : ""}</section>` : `<p class="community-form-note">https:// 이미지 링크를 최대 4장까지 첨부할 수 있습니다.</p>`}
         <div class="community-form-actions"><span>게시글은 서버에 저장되며 모든 방문자에게 공개됩니다.</span><a class="secondary-button" href="#/community?gameId=${encodeURIComponent(gameId)}">취소</a><button class="primary-button" type="submit" ${suspended ? "disabled" : ""}>${editId ? "수정 저장" : "게시하기"}</button></div>
       </form></section></main>`;
   }
@@ -559,6 +618,13 @@
   function homeFeedCount(gameIds = []) {
     const allowed = new Set((gameIds || []).filter(Boolean));
     return state.feedPosts.filter((post) => allowed.size && allowed.has(post.gameId)).length;
+  }
+
+  function getPostsForNotice(newsId, sectionRef = "") {
+    if (!newsId) return [];
+    return state.feedPosts
+      .filter((post) => post.official?.newsId === newsId && (!sectionRef || (Array.isArray(post.official.analysisRefs) && post.official.analysisRefs.includes(sectionRef))))
+      .sort((left, right) => (right.likesCount || 0) - (left.likesCount || 0) || String(right.createdAt || "").localeCompare(String(left.createdAt || "")));
   }
 
   function getPopularPosts({ gameIds = [], type = "", limit = 6 } = {}) {
@@ -826,6 +892,16 @@
         context.render();
         if (context.isCommunityRoute?.()) await loadRoute();
         context.showToast?.("로그아웃했습니다.");
+      } else if (action === "community-insert-guide-template") {
+        const textarea = document.querySelector("#community-body");
+        if (!textarea) return;
+        const template = "## 추천 대상\n- 어떤 직업·레벨대에게 도움이 되는 공략인지 적어주세요\n\n## 핵심 세팅\n- **장비 / 스킬 / 필수 준비물**: \n\n## 진행 순서\n- 1단계: \n- 2단계: \n\n## 실전 팁\n- 놓치기 쉬운 주의사항을 적어주세요";
+        if (textarea.value.trim() && !window.confirm("현재 본문 아래에 공략 템플릿을 추가할까요?")) return;
+        textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n\n${template}` : template;
+        const typeSelect = document.querySelector('#community-editor-form select[name="type"]');
+        if (typeSelect) typeSelect.value = "guide";
+        textarea.focus();
+        context.showToast?.("공략 템플릿을 채웠어요.");
       } else if (action === "community-moderation-tab") {
         state.moderationTab = button.dataset.tab === "feedback" ? "feedback" : "reports";
         context.render();
@@ -1070,12 +1146,18 @@
           url: item.url,
           analysisRefs: data.getAll("analysisRefs").map(String),
         } : currentOfficial ? { ...currentOfficial, analysisRefs: data.getAll("analysisRefs").map(String) } : null;
+        const images = String(data.get("images") || "")
+          .split(/[\r\n,]+/)
+          .map((item) => item.trim())
+          .filter((item) => /^https:\/\//i.test(item))
+          .slice(0, 4);
         const payload = {
           gameId: String(data.get("gameId") || ""),
           type: String(data.get("type") || ""),
           title: String(data.get("title") || "").trim(),
           body: String(data.get("body") || "").trim(),
           tags: [...new Set([...tags, ...suggested])],
+          images,
           official,
         };
         const editId = form.dataset.editId;
@@ -1113,7 +1195,7 @@
   }
 
   window.todaypatchCommunity = {
-    init, bootstrap, loadRoute, renderPage, renderAccountControl, renderPreview, renderHomePreview, homeFeedCount, getPopularPosts, getMyPostsStats, renderMyPostsDashboard, renderNotificationItems, unreadNotificationCount, markAllNotificationsRead, refreshNotifications: loadNotifications,
+    init, bootstrap, loadRoute, renderPage, renderAccountControl, renderPreview, renderHomePreview, homeFeedCount, getPopularPosts, getPostsForNotice, getMyPostsStats, renderMyPostsDashboard, renderNotificationItems, unreadNotificationCount, markAllNotificationsRead, refreshNotifications: loadNotifications,
     getUser: () => state.user,
     getWarnings: () => state.warnings,
     getMyFeedback: () => state.myFeedback,

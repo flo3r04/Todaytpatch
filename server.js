@@ -265,6 +265,11 @@ function validateCommunityPost(input) {
   const tags = [...new Set((Array.isArray(input.tags) ? input.tags : [])
     .map((tag) => safeText(tag, 24).replace(/^#/, ""))
     .filter(Boolean))].slice(0, 8);
+  const images = [...new Set((Array.isArray(input.images) ? input.images : [])
+    .map((rawUrl) => safeText(rawUrl, 1000))
+    .filter((rawUrl) => {
+      try { return Boolean(rawUrl && new URL(rawUrl).protocol === "https:"); } catch { return false; }
+    }))].slice(0, 4);
   let official = null;
   if (input.official && typeof input.official === "object") {
     const url = safeText(input.official.url, 1000);
@@ -282,7 +287,7 @@ function validateCommunityPost(input) {
       official = null;
     }
   }
-  return { value: { gameId, type, title, body, tags, official } };
+  return { value: { gameId, type, title, body, tags, images, official } };
 }
 
 function findPost(id) {
@@ -316,6 +321,7 @@ function publicPost(post, account, includeComments = false) {
     title: post.title,
     body: post.body,
     tags: post.tags,
+    images: Array.isArray(post.images) ? post.images : [],
     author: authorFor(post.authorId),
     createdAt: post.createdAt,
     updatedAt: post.updatedAt || null,

@@ -64,6 +64,7 @@ async function ensureSchema() {
       )`);
       await pool.query("ALTER TABLE community_posts DROP CONSTRAINT IF EXISTS community_posts_type_check");
       await pool.query("ALTER TABLE community_posts ADD CONSTRAINT community_posts_type_check CHECK (type IN ('free', 'info', 'guide', 'question', 'discussion'))");
+      await pool.query("ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS images text[] NOT NULL DEFAULT '{}'");
       await pool.query(`CREATE TABLE IF NOT EXISTS community_comments (
         id uuid PRIMARY KEY,
         post_id uuid NOT NULL REFERENCES community_posts(id),
@@ -358,6 +359,11 @@ function validatePost(input) {
   const tags = [...new Set((Array.isArray(input.tags) ? input.tags : [])
     .map((tag) => safeText(tag, 24).replace(/^#/, ""))
     .filter(Boolean))].slice(0, 8);
+  const images = [...new Set((Array.isArray(input.images) ? input.images : [])
+    .map((rawUrl) => safeText(rawUrl, 1000))
+    .filter((rawUrl) => {
+      try { return Boolean(rawUrl && new URL(rawUrl).protocol === "https:"); } catch { return false; }
+    }))].slice(0, 4);
   let official = null;
   if (input.official && typeof input.official === "object") {
     const url = safeText(input.official.url, 1000);
@@ -373,7 +379,7 @@ function validatePost(input) {
       }
     } catch { official = null; }
   }
-  return { value: { gameId, type, title, body, tags, official } };
+  return { value: { gameId, type, title, body, tags, images, official } };
 }
 
 async function accountForRequest(req) {
@@ -432,6 +438,7 @@ function publicPost(row, account, comments) {
     title: row.title,
     body: row.body,
     tags: row.tags || [],
+    images: Array.isArray(row.images) ? row.images : [],
     author: { id: row.author_id || "", displayName: row.author_name || "알 수 없는 게스트" },
     createdAt: asIso(row.created_at),
     updatedAt: asIso(row.updated_at),
@@ -809,8 +816,8 @@ async function dispatch(req, res, route, account) {
       const validated = validatePost(await readJson(req));
       if (validated.error) return error(res, 400, validated.error);
       const value = validated.value;
-      await pool.query(`UPDATE community_posts SET game_id=$1, type=$2, title=$3, body=$4, tags=$5,
-        official=$6, updated_at=now() WHERE id=$7`, [value.gameId, value.type, value.title, value.body, value.tags, value.official, post.id]);
+      await pool.query(`UPDATE community_posts SET game_id=$1, type=$2, title=$3, body=$4, tags=$5, images=$6,
+        official=$7, updated_at=now() WHERE id=$8`, [value.gameId, value.type, value.title, value.body, value.tags, value.images, value.official, post.id]);
       const updated = await findPost(post.id, account.id);
       json(res, 200, { post: publicPost(updated, account, await loadComments(post.id, account)) });
       return;
@@ -833,8 +840,8 @@ async function dispatch(req, res, route, account) {
     const validated = validatePost(await readJson(req));
     if (validated.error) return error(res, 400, validated.error);
     const value = validated.value;
-    const result = await pool.query(`INSERT INTO community_posts (id, game_id, type, title, body, tags, author_id, official)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`, [randomUUID(), value.gameId, value.type, value.title, value.body, value.tags, account.id, value.official]);
+    const result = await pool.query(`INSERT INTO community_posts (id, game_id, type, title, body, tags, images, author_id, official)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`, [randomUUID(), value.gameId, value.type, value.title, value.body, value.tags, value.images, account.id, value.official]);
     const post = await findPost(result.rows[0].id, account.id);
     json(res, 201, { post: publicPost(post, account) });
     return;

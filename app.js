@@ -34,13 +34,15 @@ const displayNewsCategory = (item) => isAionCmStory(item) ? "CM 아지트" : ite
 const displayNewsSource = (item) => isAionCmStory(item)
   ? String(item.source || "아이온2 공식 CM 아지트").replace(/CM 이야기/g, "CM 아지트")
   : item.source;
-const state = { filter: "전체", query: "", gameQuery: "", dokkaebiQuery: "", dokkaebiFilter: "전체", gameSearchFocused: false, notificationsOpen: false, tutorialStep: 0, tutorialShownInSession: false, calendarOffset: 0, chatOpen: false, chatMessages: [], detailTab: "sections", detailItemId: "", homeGameFilter: "all", homeFeedTab: "news", homeCommunityTab: "popular" };
+const state = { filter: "전체", query: "", gameQuery: "", dokkaebiQuery: "", dokkaebiFilter: "전체", historyFilter: "전체", historyQuery: "", gameSearchFocused: false, notificationsOpen: false, tutorialStep: 0, tutorialShownInSession: false, calendarOffset: 0, chatOpen: false, chatMessages: [], detailTab: "sections", detailItemId: "", homeGameFilter: "all", homeFeedTab: "news", homeCommunityTab: "popular" };
 const app = document.querySelector("#app");
 let releaseCountdownTimer = null;
 const syncedPreferenceKeys = {
   "todaypatch.followedGames": "followedGames",
   "todaypatch.bookmarks": "bookmarks",
   "todaypatch.readNews": "readNews",
+  "todaypatch.watchKeywords": "watchKeywords",
+  "todaypatch.usedCoupons": "usedCoupons",
   "todaypatch.tasks": "tasks",
   "todaypatch.userPosts": "userPosts",
   "todaypatch.recentGameSearches": "recentSearches",
@@ -71,6 +73,8 @@ function getSyncedPreferences() {
     followedGames: readStorage("todaypatch.followedGames", []),
     bookmarks: readStorage("todaypatch.bookmarks", []),
     readNews: readStorage("todaypatch.readNews", []),
+    watchKeywords: readStorage("todaypatch.watchKeywords", []),
+    usedCoupons: readStorage("todaypatch.usedCoupons", []),
     tasks: readStorage("todaypatch.tasks", {}),
     userPosts: readStorage("todaypatch.userPosts", []),
     recentSearches: readStorage("todaypatch.recentGameSearches", []),
@@ -84,6 +88,8 @@ function applySyncedPreferences(preferences) {
     "todaypatch.followedGames": Array.isArray(preferences.followedGames) ? preferences.followedGames : [],
     "todaypatch.bookmarks": Array.isArray(preferences.bookmarks) ? preferences.bookmarks : [],
     "todaypatch.readNews": Array.isArray(preferences.readNews) ? preferences.readNews : [],
+    "todaypatch.watchKeywords": Array.isArray(preferences.watchKeywords) ? preferences.watchKeywords : [],
+    "todaypatch.usedCoupons": Array.isArray(preferences.usedCoupons) ? preferences.usedCoupons : [],
     "todaypatch.tasks": preferences.tasks && typeof preferences.tasks === "object" && !Array.isArray(preferences.tasks) ? preferences.tasks : {},
     "todaypatch.userPosts": Array.isArray(preferences.userPosts) ? preferences.userPosts : [],
     "todaypatch.recentGameSearches": Array.isArray(preferences.recentSearches) ? preferences.recentSearches : [],
@@ -123,6 +129,46 @@ const recentGameSearches = () => {
   const searches = readStorage("todaypatch.recentGameSearches", []);
   return Array.isArray(searches) ? searches.filter((query) => typeof query === "string") : [];
 };
+const watchKeywords = () => {
+  const list = readStorage("todaypatch.watchKeywords", []);
+  return Array.isArray(list) ? list.filter((kw) => typeof kw === "string" && kw.trim()) : [];
+};
+const usedCoupons = () => {
+  const list = readStorage("todaypatch.usedCoupons", []);
+  return Array.isArray(list) ? list.filter((code) => typeof code === "string" && code.trim()) : [];
+};
+const isCouponUsed = (code) => usedCoupons().includes(String(code || "").toUpperCase());
+function matchingWatchKeywordsForItem(item, keywords = watchKeywords()) {
+  if (!item || !keywords.length) return [];
+  const haystack = `${item.title || ""} ${item.summary || ""} ${item.analysis || ""} ${(item.keyPoints || []).join(" ")} ${(item.sections || []).map((s) => `${s.heading || ""} ${s.summary || ""} ${(s.importantDetails || []).join(" ")}`).join(" ")}`.toLocaleLowerCase("ko-KR");
+  return keywords.filter((kw) => haystack.includes(kw.toLocaleLowerCase("ko-KR")));
+}
+function renderMaintenanceBanner(targetGameId) {
+  const items = newsItemsForGame(targetGameId);
+  const todayKey = localDateKey(new Date());
+  const candidates = items
+    .filter((item) => /점검/u.test(item.title || "") && !/완료|정상화/u.test(item.title || ""))
+    .filter((item) => {
+      const postedKey = String(item.postedAt || "").slice(0, 10);
+      const daysDiff = postedKey ? Math.abs(calendarDaysUntil(postedKey) ?? 99) : 99;
+      const hasUpcomingEvent = (item.events || []).some((ev) => {
+        const d = calendarDaysUntil(ev.startAt || ev.endAt || ev.deadlineAt);
+        return d !== null && d >= 0 && d <= 3;
+      });
+      return daysDiff <= 2 || hasUpcomingEvent;
+    });
+  const notice = candidates[0];
+  if (!notice) return "";
+  const timeHint = (notice.keyPoints || []).find((line) => /\d{1,2}:\d{2}|\d{1,2}시/u.test(line)) || notice.excerpt || "";
+  return `<div class="maintenance-banner" role="status">
+    <span class="maintenance-badge">점검 안내</span>
+    <div class="maintenance-copy">
+      <strong>${escapeHTML(notice.title)}</strong>
+      ${timeHint ? `<small>${escapeHTML(String(timeHint).slice(0, 96))}</small>` : ""}
+    </div>
+    <a class="maintenance-link" href="${escapeHTML(newsDetailHref(notice))}">상세 보기 →</a>
+  </div>`;
+}
 const isSaved = (id) => savedNews().includes(id);
 const isRead = (id) => readNews().includes(id);
 const isGameFollowed = (id) => followedGameIds().includes(id);
@@ -189,16 +235,20 @@ function syncFollowedNewsNotifications() {
 
   const notifications = storedNotifications();
   const existingIds = new Set(notifications.map((item) => item.id));
-  const added = newPosts.filter((item) => !existingIds.has(item.id)).map((item) => ({
-    id: item.id,
-    gameId: item.gameId,
-    title: item.title,
-    category: displayNewsCategory(item),
-    date: item.date,
-    url: item.url,
-    createdAt: new Date().toISOString(),
-    read: false,
-  }));
+  const userKeywords = watchKeywords();
+  const added = newPosts.filter((item) => !existingIds.has(item.id)).map((item) => {
+    const matched = matchingWatchKeywordsForItem(item, userKeywords);
+    return {
+      id: item.id,
+      gameId: item.gameId,
+      title: matched.length ? `[관심: ${matched[0]}] ${item.title}` : item.title,
+      category: displayNewsCategory(item),
+      date: item.date,
+      url: item.url,
+      createdAt: new Date().toISOString(),
+      read: false,
+    };
+  });
   if (!added.length) return;
   writeStorage("todaypatch.notifications", [...added, ...notifications].slice(0, 100));
   notifyBrowserOfNewPosts(added);
@@ -307,13 +357,14 @@ function routeKind(route = currentRoute()) {
       if (parts[2] === "news" && parts[3]) return "dokkaebi-detail";
       if (parts[2] === "tasks") return "dokkaebi-tasks";
       if (parts[2] === "bookmarks") return "dokkaebi-bookmarks";
+      if (parts[2] === "history") return "dokkaebi-history";
       return "dokkaebi-hub";
     }
     return "game-hub";
   }
   if (parts[0] === "aion2") {
     if (parts[1] === "news" && parts[2]) return "detail";
-    if (["news", "notices", "updates", "cm-stories", "tasks", "bookmarks"].includes(parts[1])) return parts[1];
+    if (["news", "notices", "updates", "cm-stories", "tasks", "bookmarks", "history"].includes(parts[1])) return parts[1];
     return "game-home";
   }
   return "home";
@@ -435,6 +486,7 @@ function renderGamePortalSidebar(portalGame, kind) {
 
   const toolLinks = portalGame.id === "aion2"
     ? [
+      { label: "패치 변경 히스토리", href: "#/aion2/history", active: kind === "history" },
       { label: "패치 후 할 일", href: "#/aion2/tasks", active: kind === "tasks" },
       { label: "저장한 북마크", href: "#/aion2/bookmarks", active: kind === "bookmarks" },
       { label: "내 대시보드", href: "#/dashboard", active: false },
@@ -442,6 +494,7 @@ function renderGamePortalSidebar(portalGame, kind) {
     ]
     : portalGame.id === "dokkaebi-world"
       ? [
+        { label: "패치 변경 히스토리", href: "#/game/dokkaebi-world/history", active: kind === "dokkaebi-history" },
         { label: "패치 후 할 일", href: "#/game/dokkaebi-world/tasks", active: kind === "dokkaebi-tasks" },
         { label: "저장한 북마크", href: "#/game/dokkaebi-world/bookmarks", active: kind === "dokkaebi-bookmarks" },
         { label: "내 대시보드", href: "#/dashboard", active: false },
@@ -677,13 +730,17 @@ function renderHomeUtilityStrip(allowedGameIds, showGameName = false) {
   const coupons = homeActiveCoupons(allowedGameIds);
   const deadlines = homeUpcomingDeadlines(allowedGameIds);
   if (!coupons.length && !deadlines.length) return "";
-  const couponPart = coupons.map((coupon) => `
-    <div class="bento-utility-coupon">
+  const couponPart = coupons.map((coupon) => {
+    const used = isCouponUsed(coupon.code);
+    return `
+    <div class="bento-utility-coupon ${used ? "is-used" : ""}">
       <span class="home-coupon-label">쿠폰</span>
       <code>${escapeHTML(coupon.code)}</code>
       <button type="button" class="coupon-copy-button" data-action="copy-coupon" data-code="${escapeHTML(coupon.code)}">복사</button>
+      <button type="button" class="coupon-used-button ${used ? "active" : ""}" data-action="toggle-coupon-used" data-code="${escapeHTML(coupon.code)}" aria-pressed="${used}">${used ? "사용 완료 ✓" : "사용 체크"}</button>
       <a class="home-coupon-link" href="${escapeHTML(coupon.href || newsHrefById(coupon.newsId, coupon.gameId))}">안내 ↗</a>
-    </div>`).join("");
+    </div>`;
+  }).join("");
   const deadlinePart = deadlines.length
     ? `<div class="bento-utility-deadlines">${deadlines.map((event) => {
         const dday = event.daysUntil === 0 ? "D-Day" : `D-${event.daysUntil}`;
@@ -1074,6 +1131,27 @@ function renderFeedIntro(title) {
     <div class="feed-page-heading"><h1>${escapeHTML(title)}</h1><span class="feed-result-count" id="news-count" aria-label="검색 결과 수" aria-live="polite"></span></div>`;
 }
 
+function renderPortalWatchSummary(targetGameId, latestUpdate) {
+  const keywords = watchKeywords();
+  if (!keywords.length) {
+    return `<div class="portal-watch-hint"><span>내 직업·관심 키워드를 등록하면 해당 변경점만 상단에 모아 보여드려요.</span><a href="#/settings">키워드 등록 →</a></div>`;
+  }
+  const sections = Array.isArray(latestUpdate?.sections) ? latestUpdate.sections : [];
+  const hits = [];
+  sections.forEach((sec, idx) => {
+    const text = `${sec.heading || ""} ${sec.summary || ""} ${(sec.importantDetails || []).join(" ")}`.toLocaleLowerCase("ko-KR");
+    const matched = keywords.filter((kw) => text.includes(kw.toLocaleLowerCase("ko-KR")));
+    if (matched.length) hits.push({ heading: sec.heading, idx, matched });
+  });
+  if (!hits.length) {
+    return `<div class="portal-watch-hint"><span>구독 키워드(${escapeHTML(keywords.slice(0, 4).join(", "))})와 일치하는 최신 패치 파트가 없습니다.</span><a href="${targetGameId === "dokkaebi-world" ? "#/game/dokkaebi-world/history" : "#/aion2/history"}">히스토리 보기 →</a></div>`;
+  }
+  return `<div class="portal-watch-report">
+    <div class="portal-watch-report-head"><strong>내 관심 키워드 변경점 ${hits.length}건</strong><a href="#/settings">편집</a></div>
+    <div class="portal-watch-chips">${hits.slice(0, 4).map((hit) => `<a href="${escapeHTML(newsDetailHref(latestUpdate))}?section=${hit.idx}"><em>${escapeHTML(hit.matched[0])}</em><span>${escapeHTML(hit.heading)}</span></a>`).join("")}</div>
+  </div>`;
+}
+
 function renderGameHome() {
   const latestUpdate = newsItems.find((entry) => isAionNewsItem(entry) && entry.sourceKey === "update") || newsItems.find(isAionNewsItem);
   const summaryLines = latestUpdate ? splitSentences(latestUpdate.summary || latestUpdate.excerpt).slice(0, 3) : [];
@@ -1082,22 +1160,26 @@ function renderGameHome() {
   const deadlines = homeUpcomingDeadlines(["aion2"]);
   const hotPosts = window.todaypatchCommunity?.getPopularPosts?.({ gameIds: ["aion2"], limit: 4 }) || [];
   const typeLabel = { free: "자유", info: "정보", guide: "공략", question: "질문", discussion: "토론" };
+  const maintenanceHtml = renderMaintenanceBanner("aion2");
 
   return `
     <main class="game-page portal-main-page listing-page">
       ${renderFeedIntro("아이온2 전체 소식")}
+      ${maintenanceHtml}
       <section class="portal-hero-grid" aria-label="아이온2 핵심 요약 및 커뮤니티 하이라이트">
         <article class="portal-card portal-patch-card">
           <div class="portal-card-head">
-            <div><span class="page-eyebrow">LATEST UPDATE</span><h2>최신 패치 브리핑</h2></div>
+            <div><h2>최신 패치 브리핑</h2></div>
             <span class="portal-card-meta">${escapeHTML(latestUpdate?.date || "")}</span>
           </div>
           ${latestUpdate ? `
             <a class="portal-patch-title" href="#/aion2/news/${encodeURIComponent(latestUpdate.id)}" data-action="record-article-view" data-id="${escapeHTML(latestUpdate.id)}">${escapeHTML(latestUpdate.title)}</a>
             <ul class="patch-brief-bullets">${summaryLines.map((line) => `<li>${escapeHTML(line)}</li>`).join("")}</ul>
+            ${renderPortalWatchSummary("aion2", latestUpdate)}
             ${updateSections.length ? `<div class="portal-section-chips">${updateSections.slice(0, 6).map((section, idx) => `<a href="#/aion2/news/${encodeURIComponent(latestUpdate.id)}?section=${idx}">${escapeHTML(section.heading)}</a>`).join("")}</div>` : ""}
             <div class="patch-brief-footer">
               <a href="#/aion2/news/${encodeURIComponent(latestUpdate.id)}">상세 AI 분석 보기 →</a>
+              <a class="patch-brief-tasks-link" href="#/aion2/history">패치 히스토리 →</a>
               <a class="patch-brief-tasks-link" href="#/aion2/tasks">패치 후 할 일 →</a>
             </div>
           ` : `<p class="portal-empty-copy">수집된 업데이트 노트가 없습니다.</p>`}
@@ -1105,7 +1187,7 @@ function renderGameHome() {
         <div class="portal-hero-right">
           <article class="portal-card portal-hot-card">
             <div class="portal-card-head">
-              <div><span class="page-eyebrow">HOT COMMUNITY</span><h2>실시간 인기 게시글</h2></div>
+              <div><h2>실시간 인기 게시글</h2></div>
               <a href="#/community?gameId=aion2&sort=popular">전체 →</a>
             </div>
             ${hotPosts.length ? `<div class="portal-mini-list">${hotPosts.map((post) => `<a class="portal-mini-row" href="#/community/post/${encodeURIComponent(post.id)}"><span class="community-type-badge type-${escapeHTML(post.type)}">${escapeHTML(typeLabel[post.type] || "글")}</span><strong>${escapeHTML(post.title)}</strong><small>♡ ${post.likesCount || 0} · 💬 ${post.commentCount || 0}</small></a>`).join("")}</div>` : `<div class="portal-mini-empty"><p>아직 등록된 커뮤니티 인기글이 없습니다.</p><a class="secondary-button" href="#/community/new?gameId=aion2">첫 글 작성하기 →</a></div>`}
@@ -1113,20 +1195,16 @@ function renderGameHome() {
           ${(coupons.length || deadlines.length) ? `
             <article class="portal-card portal-coupon-card">
               <div class="portal-card-head">
-                <div><span class="page-eyebrow">COUPON & SCHEDULE</span><h2>쿠폰 · 마감 일정</h2></div>
+                <div><h2>쿠폰 · 마감 일정</h2></div>
                 <a href="#/dashboard">캘린더 →</a>
               </div>
-              ${coupons.map((coupon) => `<div class="home-coupon-strip"><span class="home-coupon-label">쿠폰</span><code>${escapeHTML(coupon.code)}</code><button type="button" class="coupon-copy-button" data-action="copy-coupon" data-code="${escapeHTML(coupon.code)}">복사</button><a class="home-coupon-link" href="#/aion2/news/${encodeURIComponent(coupon.newsId)}">안내 ↗</a></div>`).join("")}
+              ${coupons.map((coupon) => {
+                const used = isCouponUsed(coupon.code);
+                return `<div class="home-coupon-strip ${used ? "is-used" : ""}"><span class="home-coupon-label">쿠폰</span><code>${escapeHTML(coupon.code)}</code><button type="button" class="coupon-copy-button" data-action="copy-coupon" data-code="${escapeHTML(coupon.code)}">복사</button><button type="button" class="coupon-used-button ${used ? "active" : ""}" data-action="toggle-coupon-used" data-code="${escapeHTML(coupon.code)}" aria-pressed="${used}">${used ? "사용 ✓" : "체크"}</button><a class="home-coupon-link" href="#/aion2/news/${encodeURIComponent(coupon.newsId)}">안내 ↗</a></div>`;
+              }).join("")}
               ${deadlines.length ? `<div class="portal-deadline-chips">${deadlines.slice(0, 3).map((ev) => `<a class="bento-deadline-chip" href="#/aion2/news/${encodeURIComponent(ev.newsId)}"><span class="home-dday-badge${ev.daysUntil <= 3 ? " urgent" : ""}">${ev.daysUntil === 0 ? "D-Day" : `D-${ev.daysUntil}`}</span><span>${escapeHTML(ev.title)}</span></a>`).join("")}</div>` : ""}
             </article>` : ""}
         </div>
-      </section>
-      <section class="portal-board-strip" aria-label="아이온2 게시판 바로가기">
-        <a href="#/community?gameId=aion2&type=free"><strong>자유게시판</strong><span>자유로운 소통</span></a>
-        <a href="#/community?gameId=aion2&type=info"><strong>정보 게시판</strong><span>패치·아이템 정보</span></a>
-        <a href="#/community?gameId=aion2&type=guide"><strong>공략 게시판</strong><span>직업·던전 공략</span></a>
-        <a href="#/community?gameId=aion2&type=question"><strong>질문 · 답변</strong><span>궁금한 점 질문</span></a>
-        <a href="#/community?gameId=aion2&type=discussion"><strong>밸런스 · 토론</strong><span>패치·직업 토론</span></a>
       </section>
       <section class="content-section feed-section">
         ${renderFilterBar("news")}
@@ -1183,19 +1261,23 @@ function renderDokkaebiPage() {
   const hotPosts = window.todaypatchCommunity?.getPopularPosts?.({ gameIds: ["dokkaebi-world"], limit: 4 }) || [];
   const typeLabel = { free: "자유", info: "정보", guide: "공략", question: "질문", discussion: "토론" };
 
+  const maintenanceHtml = renderMaintenanceBanner("dokkaebi-world");
   const heroSection = isPortalHome ? `
+      ${maintenanceHtml}
       <section class="portal-hero-grid" aria-label="도깨비의 세계 핵심 요약 및 커뮤니티 하이라이트">
         <article class="portal-card portal-patch-card">
           <div class="portal-card-head">
-            <div><span class="page-eyebrow">LATEST UPDATE</span><h2>최신 패치 브리핑</h2></div>
+            <div><h2>최신 패치 브리핑</h2></div>
             <span class="portal-card-meta">${escapeHTML(latestUpdate?.date || "")}</span>
           </div>
           ${latestUpdate ? `
             <a class="portal-patch-title" href="#/game/dokkaebi-world/news/${encodeURIComponent(latestUpdate.id)}" data-action="record-article-view" data-id="${escapeHTML(latestUpdate.id)}">${escapeHTML(latestUpdate.title)}</a>
             <ul class="patch-brief-bullets">${summaryLines.map((line) => `<li>${escapeHTML(line)}</li>`).join("")}</ul>
+            ${renderPortalWatchSummary("dokkaebi-world", latestUpdate)}
             ${updateSections.length ? `<div class="portal-section-chips">${updateSections.slice(0, 6).map((section, idx) => `<a href="#/game/dokkaebi-world/news/${encodeURIComponent(latestUpdate.id)}?section=${idx}">${escapeHTML(section.heading)}</a>`).join("")}</div>` : ""}
             <div class="patch-brief-footer">
               <a href="#/game/dokkaebi-world/news/${encodeURIComponent(latestUpdate.id)}">상세 AI 분석 보기 →</a>
+              <a class="patch-brief-tasks-link" href="#/game/dokkaebi-world/history">패치 히스토리 →</a>
               <a class="patch-brief-tasks-link" href="#/game/dokkaebi-world/tasks">패치 후 할 일 →</a>
             </div>
           ` : `<p class="portal-empty-copy">수집된 업데이트 노트가 없습니다.</p>`}
@@ -1203,7 +1285,7 @@ function renderDokkaebiPage() {
         <div class="portal-hero-right">
           <article class="portal-card portal-hot-card">
             <div class="portal-card-head">
-              <div><span class="page-eyebrow">HOT COMMUNITY</span><h2>실시간 인기 게시글</h2></div>
+              <div><h2>실시간 인기 게시글</h2></div>
               <a href="#/community?gameId=dokkaebi-world&sort=popular">전체 →</a>
             </div>
             ${hotPosts.length ? `<div class="portal-mini-list">${hotPosts.map((post) => `<a class="portal-mini-row" href="#/community/post/${encodeURIComponent(post.id)}"><span class="community-type-badge type-${escapeHTML(post.type)}">${escapeHTML(typeLabel[post.type] || "글")}</span><strong>${escapeHTML(post.title)}</strong><small>♡ ${post.likesCount || 0} · 💬 ${post.commentCount || 0}</small></a>`).join("")}</div>` : `<div class="portal-mini-empty"><p>아직 등록된 커뮤니티 인기글이 없습니다.</p><a class="secondary-button" href="#/community/new?gameId=dokkaebi-world">첫 글 작성하기 →</a></div>`}
@@ -1211,20 +1293,16 @@ function renderDokkaebiPage() {
           ${(coupons.length || deadlines.length) ? `
             <article class="portal-card portal-coupon-card">
               <div class="portal-card-head">
-                <div><span class="page-eyebrow">EVENT & SCHEDULE</span><h2>쿠폰 · 마감 일정</h2></div>
+                <div><h2>쿠폰 · 마감 일정</h2></div>
                 <a href="#/dashboard">캘린더 →</a>
               </div>
-              ${coupons.map((coupon) => `<div class="home-coupon-strip"><span class="home-coupon-label">쿠폰</span><code>${escapeHTML(coupon.code)}</code><button type="button" class="coupon-copy-button" data-action="copy-coupon" data-code="${escapeHTML(coupon.code)}">복사</button><a class="home-coupon-link" href="${escapeHTML(coupon.href)}">안내 ↗</a></div>`).join("")}
+              ${coupons.map((coupon) => {
+                const used = isCouponUsed(coupon.code);
+                return `<div class="home-coupon-strip ${used ? "is-used" : ""}"><span class="home-coupon-label">쿠폰</span><code>${escapeHTML(coupon.code)}</code><button type="button" class="coupon-copy-button" data-action="copy-coupon" data-code="${escapeHTML(coupon.code)}">복사</button><button type="button" class="coupon-used-button ${used ? "active" : ""}" data-action="toggle-coupon-used" data-code="${escapeHTML(coupon.code)}" aria-pressed="${used}">${used ? "사용 ✓" : "체크"}</button><a class="home-coupon-link" href="${escapeHTML(coupon.href)}">안내 ↗</a></div>`;
+              }).join("")}
               ${deadlines.length ? `<div class="portal-deadline-chips">${deadlines.slice(0, 3).map((ev) => `<a class="bento-deadline-chip" href="${escapeHTML(newsHrefById(ev.newsId, "dokkaebi-world"))}"><span class="home-dday-badge${ev.daysUntil <= 3 ? " urgent" : ""}">${ev.daysUntil === 0 ? "D-Day" : `D-${ev.daysUntil}`}</span><span>${escapeHTML(ev.title)}</span></a>`).join("")}</div>` : ""}
             </article>` : ""}
         </div>
-      </section>
-      <section class="portal-board-strip" aria-label="도깨비의 세계 게시판 바로가기">
-        <a href="#/community?gameId=dokkaebi-world&type=free"><strong>자유게시판</strong><span>자유로운 소통</span></a>
-        <a href="#/community?gameId=dokkaebi-world&type=info"><strong>정보 게시판</strong><span>패치·아이템 정보</span></a>
-        <a href="#/community?gameId=dokkaebi-world&type=guide"><strong>공략 게시판</strong><span>육성·보스 공략</span></a>
-        <a href="#/community?gameId=dokkaebi-world&type=question"><strong>질문 · 답변</strong><span>궁금한 점 질문</span></a>
-        <a href="#/community?gameId=dokkaebi-world&type=discussion"><strong>밸런스 · 토론</strong><span>패치·운영 토론</span></a>
       </section>` : "";
 
   return `
@@ -1274,10 +1352,18 @@ function renderNewsCard(item) {
   const read = isRead(item.id);
   const excerpt = item.excerpt || splitSentences(item.summary)[0] || "";
   const sectionCount = Array.isArray(item.sections) ? item.sections.length : 0;
+  const matchedKeywords = matchingWatchKeywordsForItem(item);
+  const statusPill = matchedKeywords.length
+    ? `<span class="watch-match-pill">★ ${escapeHTML(matchedKeywords[0])}</span>`
+    : read
+      ? '<span class="read-badge">읽음</span>'
+      : sectionCount
+        ? `<span class="news-section-pill">파트 ${sectionCount}</span>`
+        : "";
   return `
-    <article class="news-card ${read ? "is-read" : ""}">
+    <article class="news-card ${read ? "is-read" : ""} ${matchedKeywords.length ? "is-watched" : ""}">
       <a class="news-main" href="${escapeHTML(newsDetailHref(item))}" data-action="record-article-view" data-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title)} 상세 보기">
-        <div class="news-topline"><span class="category-pill category-${categoryClass(displayNewsCategory(item))}">${escapeHTML(displayNewsCategory(item))}</span><span class="news-source">${escapeHTML(displayNewsSource(item))} · ${escapeHTML(item.date)}</span>${sectionCount ? `<span class="news-section-pill">분석 파트 ${sectionCount}</span>` : ""}${read ? '<span class="read-badge">읽음</span>' : ""}</div>
+        <div class="news-topline"><span class="category-pill category-${categoryClass(displayNewsCategory(item))}">${escapeHTML(displayNewsCategory(item))}</span><span class="news-source">${escapeHTML(displayNewsSource(item))} · ${escapeHTML(item.date)}</span>${statusPill}</div>
         <h3>${escapeHTML(item.title)}</h3>
         ${excerpt ? `<p class="news-excerpt">${escapeHTML(excerpt)}</p>` : ""}
       </a>
@@ -1737,6 +1823,24 @@ function renderSettingsPage() {
         ${passwordSection}
         ${standingSection}
 
+        <section class="settings-card" aria-labelledby="settings-watch-title">
+          <div class="settings-card-head">
+            <div><span class="page-eyebrow">WATCH KEYWORDS</span><h2 id="settings-watch-title">관심 직업 · 키워드 구독 (맞춤 패치 리포트)</h2><p>주력 직업이나 관심 콘텐츠 키워드를 등록하면 패치 브리핑·상세·알림에서 해당 변경점만 상단에 강조해 드립니다.</p></div>
+            <span class="dashboard-count">${watchKeywords().length} / 20</span>
+          </div>
+          <form id="settings-keyword-form" class="watch-keyword-form">
+            <input id="settings-keyword-input" name="keyword" type="text" maxlength="24" placeholder="예: 검성, 어비스, 쿠폰, 신규 서버" required />
+            <button class="primary-button" type="submit">키워드 추가</button>
+          </form>
+          ${watchKeywords().length
+            ? `<div class="watch-keyword-list">${watchKeywords().map((kw) => `<span class="watch-keyword-chip"><span>#${escapeHTML(kw)}</span><button type="button" data-action="remove-watch-keyword" data-keyword="${escapeHTML(kw)}" aria-label="${escapeHTML(kw)} 구독 해제">×</button></span>`).join("")}</div>`
+            : `<p class="settings-row-meta">등록된 관심 키워드가 없습니다. 아래 추천 키워드를 눌러 바로 구독해 보세요.</p>`}
+          <div class="watch-preset-row">
+            <span>추천 키워드:</span>
+            ${["검성", "수호성", "살성", "궁성", "마도성", "치유성", "어비스", "쿠폰", "신규 서버", "보상", "점검"].filter((kw) => !watchKeywords().includes(kw)).map((kw) => `<button type="button" class="watch-preset-button" data-action="add-watch-keyword" data-keyword="${escapeHTML(kw)}">+ ${escapeHTML(kw)}</button>`).join("")}
+          </div>
+        </section>
+
         <section class="settings-card" aria-labelledby="settings-preferences-title">
           <div class="settings-card-head">
             <div><span class="page-eyebrow">PREFERENCES & DATA</span><h2 id="settings-preferences-title">화면 · 알림 · 데이터 관리</h2><p>오늘의 패치 이용 환경과 저장된 로컬 기록을 설정합니다.</p></div>
@@ -2092,6 +2196,73 @@ function renderTask(task, checked) {
     </div>`;
 }
 
+function renderHistoryPage(targetGameId = "aion2") {
+  const isDokkaebi = targetGameId === "dokkaebi-world";
+  const presets = isDokkaebi
+    ? ["전체", "업데이트", "이벤트", "보상·선물", "점검", "신규 서버", "거래소", "제재"]
+    : ["전체", "검성", "수호성", "살성", "권성", "호법성", "궁성", "마도성", "정령성", "치유성", "어비스", "던전", "쿠폰·보상"];
+  const userKws = watchKeywords().filter((kw) => !presets.includes(kw));
+  const chips = [...presets, ...userKws];
+  const activeFilter = chips.includes(state.historyFilter) ? state.historyFilter : "전체";
+  const query = state.historyQuery.trim().toLocaleLowerCase("ko-KR");
+  const filterTokens = activeFilter === "전체"
+    ? []
+    : activeFilter.split(/[·,/]/).map((t) => t.trim().toLocaleLowerCase("ko-KR")).filter(Boolean);
+
+  const items = [...newsItemsForGame(targetGameId)]
+    .sort((left, right) => String(right.postedAt || "").localeCompare(String(left.postedAt || "")));
+
+  const timeline = [];
+  for (const item of items) {
+    const sections = Array.isArray(item.sections) && item.sections.length
+      ? item.sections.map((section, idx) => ({ section, idx }))
+      : [{ section: { heading: item.title, summary: item.summary || item.excerpt || "", importantDetails: item.keyPoints || [] }, idx: 0 }];
+    for (const { section, idx } of sections) {
+      const text = `${item.title || ""} ${displayNewsCategory(item)} ${section.heading || ""} ${section.summary || ""} ${(section.importantDetails || []).join(" ")}`.toLocaleLowerCase("ko-KR");
+      if (filterTokens.length && !filterTokens.some((tok) => text.includes(tok))) continue;
+      if (query && !text.includes(query)) continue;
+      timeline.push({ item, section, idx });
+    }
+  }
+
+  return `
+    <main class="page-width game-page listing-page history-page">
+      ${renderGameIntro("패치 변경 히스토리", "직업·콘텐츠·키워드별로 그동안의 패치와 공지 변경 이력을 날짜순 타임라인으로 추적하세요.", "패치 히스토리", targetGameId)}
+      <section class="content-section feed-section">
+        <div class="feed-tools">
+          <label class="search-field news-search-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input id="history-search" type="search" value="${escapeHTML(state.historyQuery)}" placeholder="직업, 스킬, 던전, 아이템 이름으로 이력 검색" autocomplete="off" aria-label="패치 히스토리 검색" />
+          </label>
+          <div class="filter-row" aria-label="히스토리 키워드 필터">
+            ${chips.map((label) => `<button class="filter-chip ${activeFilter === label ? "selected" : ""}" type="button" data-action="history-filter" data-filter="${escapeHTML(label)}" aria-pressed="${activeFilter === label}">${escapeHTML(label)}</button>`).join("")}
+          </div>
+        </div>
+        <div class="section-heading list-heading"><div><h2>${activeFilter === "전체" ? "전체 변경 타임라인" : `'${escapeHTML(activeFilter)}' 변경 이력`}</h2><p>일치하는 파트 <span>${timeline.length}건</span></p></div></div>
+        ${timeline.length
+          ? `<div class="history-timeline">${timeline.slice(0, 60).map(({ item, section, idx }) => {
+              const details = Array.isArray(section.importantDetails) ? section.importantDetails.slice(0, 3) : [];
+              return `<article class="history-entry">
+                <div class="history-entry-date">
+                  <time>${escapeHTML(item.date)}</time>
+                  <span class="category-pill category-${categoryClass(displayNewsCategory(item))}">${escapeHTML(displayNewsCategory(item))}</span>
+                </div>
+                <div class="history-entry-card">
+                  <div class="history-entry-head">
+                    <strong>${escapeHTML(section.heading)}</strong>
+                    <a href="${escapeHTML(newsDetailHref(item))}?section=${idx}">해당 파트 보기 →</a>
+                  </div>
+                  <p class="history-entry-origin">${escapeHTML(item.title)}</p>
+                  ${section.summary ? `<p class="history-entry-summary">${highlightDetailText(splitSentences(section.summary).slice(0, 2).join(" "))}</p>` : ""}
+                  ${details.length ? `<ul class="history-entry-details">${details.map((d) => `<li>${highlightDetailText(d)}</li>`).join("")}</ul>` : ""}
+                </div>
+              </article>`;
+            }).join("")}</div>`
+          : `<div class="empty-state"><span aria-hidden="true">⌕</span><strong>일치하는 변경 이력이 없습니다.</strong><p>다른 직업명이나 콘텐츠 키워드를 선택해 보세요.</p></div>`}
+      </section>
+    </main>`;
+}
+
 function renderTasksPage(targetGameId = "aion2") {
   const checked = savedTasks();
   const taskItems = buildPatchTaskRecommendations(targetGameId);
@@ -2184,6 +2355,22 @@ function renderDetail(id, targetGameId = "aion2") {
     : `#/aion2/${({ notice: "notices", update: "updates", "cm-story": "cm-stories" })[item.sourceKey] || "news"}`;
 
   const DETAIL_PREVIEW_LIMIT = 4;
+  const userKeywords = watchKeywords();
+  const matchedSectionEntries = [];
+  if (userKeywords.length && sections.length) {
+    sections.forEach((sec, idx) => {
+      const text = `${sec.heading || ""} ${sec.summary || ""} ${(sec.importantDetails || []).join(" ")}`.toLocaleLowerCase("ko-KR");
+      const matched = userKeywords.filter((kw) => text.includes(kw.toLocaleLowerCase("ko-KR")));
+      if (matched.length) matchedSectionEntries.push({ idx, heading: sec.heading, matched });
+    });
+  }
+  const watchImpactBanner = matchedSectionEntries.length
+    ? `<section class="article-panel detail-watch-banner" aria-label="내 관심 키워드 변경점">
+        <div class="detail-watch-head"><strong>내 관심 키워드 관련 변경점 ${matchedSectionEntries.length}건</strong><a href="#/settings">키워드 관리</a></div>
+        <div class="patch-added-chips">${matchedSectionEntries.map((entry) => `<button type="button" class="patch-added-chip" data-action="jump-to-section" data-section-index="${entry.idx}"><span>#${escapeHTML(entry.matched[0])}</span><strong>${escapeHTML(entry.heading)}</strong><i aria-hidden="true">→</i></button>`).join("")}</div>
+      </section>`
+    : "";
+
   const sectionsHtml = sections.length
     ? `<div class="detail-sections-toolbar"><p>관심 있는 파트만 펼쳐서 확인할 수 있습니다.</p><button type="button" class="text-toggle-button" data-action="toggle-all-sections" data-expanded="false">모두 펼치기</button></div>
       <div class="analysis-sections">${sections.map((section, index) => {
@@ -2191,6 +2378,7 @@ function renderDetail(id, targetGameId = "aion2") {
         const isOpen = index === targetSectionIndex;
         const extraCount = Math.max(0, details.length - DETAIL_PREVIEW_LIMIT);
         const sectionSummaryLines = splitSentences(section.summary);
+        const linkedPosts = window.todaypatchCommunity?.getPostsForNotice?.(item.id, `section-${index}`) || [];
         return `
           <details class="analysis-section-card" id="analysis-section-${index}" ${isOpen ? "open" : ""}>
             <summary class="analysis-section-trigger">
@@ -2205,6 +2393,14 @@ function renderDetail(id, targetGameId = "aion2") {
             <div class="analysis-section-body">
               ${sectionSummaryLines.length ? `<div class="section-summary-copy">${sectionSummaryLines.map((line) => `<p>${highlightDetailText(line)}</p>`).join("")}</div>` : ""}
               ${details.length ? `<div class="expandable-list-wrap"><ul class="section-detail-list">${details.map((detail, detailIndex) => `<li${detailIndex >= DETAIL_PREVIEW_LIMIT ? ' class="is-extra-item"' : ""}>${highlightDetailText(detail)}</li>`).join("")}</ul>${extraCount ? `<button type="button" class="expand-list-button" data-action="toggle-more-list" data-more-label="나머지 ${extraCount}개 세부 항목 더보기" data-less-label="세부 항목 접기" aria-expanded="false">나머지 ${extraCount}개 세부 항목 더보기 <span aria-hidden="true">▾</span></button>` : ""}</div>` : ""}
+              <div class="section-annotation-bar">
+                <div class="section-annotation-posts">
+                  ${linkedPosts.length
+                    ? `<span class="section-annotation-label">유저 검증·후기 ${linkedPosts.length}건</span>${linkedPosts.slice(0, 3).map((post) => `<a class="section-annotation-link" href="#/community/post/${encodeURIComponent(post.id)}">${escapeHTML(post.title)} <small>♡ ${post.likesCount || 0}</small></a>`).join("")}`
+                    : `<span class="section-annotation-empty">이 파트에 대한 첫 체감 후기나 질문을 남겨보세요.</span>`}
+                </div>
+                <a class="section-annotation-write" href="#/community/new?gameId=${encodeURIComponent(targetGameId)}&type=discussion&newsId=${encodeURIComponent(item.id)}&ref=section-${index}">이 파트 후기·질문 쓰기 →</a>
+              </div>
             </div>
           </details>`;
       }).join("")}</div>`
@@ -2236,12 +2432,13 @@ function renderDetail(id, targetGameId = "aion2") {
       ${renderGameIntro("게시물 상세", "핵심 요약부터 파트별 상세·비교까지 한눈에 확인하세요.", "게시물 상세", targetGameId)}
       <div class="detail-layout">
         <article class="detail-main">
-          <div class="detail-title-row"><div><span class="category-pill category-${categoryClass(displayNewsCategory(item))}">${escapeHTML(displayNewsCategory(item))}</span><h1>${escapeHTML(item.title)}</h1></div><button class="bookmark-button detail-bookmark ${bookmarked ? "saved" : ""}" data-action="bookmark" data-id="${item.id}" aria-label="${bookmarked ? "북마크 해제" : "북마크 저장"}" aria-pressed="${bookmarked}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.75A1.75 1.75 0 0 1 8.25 3h7.5a1.75 1.75 0 0 1 1.75 1.75V21l-5.5-3.8L6.5 21V4.75Z" /></svg></button></div>
+          <div class="detail-title-row"><div><span class="category-pill category-${categoryClass(displayNewsCategory(item))}">${escapeHTML(displayNewsCategory(item))}</span><h1>${escapeHTML(item.title)}</h1></div><div class="detail-title-actions"><button class="secondary-button detail-share-button" type="button" data-action="share-patch-summary" data-id="${escapeHTML(item.id)}" title="디스코드·카톡방 공유용 요약 복사">요약 공유 복사</button><button class="bookmark-button detail-bookmark ${bookmarked ? "saved" : ""}" data-action="bookmark" data-id="${item.id}" aria-label="${bookmarked ? "북마크 해제" : "북마크 저장"}" aria-pressed="${bookmarked}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.75A1.75 1.75 0 0 1 8.25 3h7.5a1.75 1.75 0 0 1 1.75 1.75V21l-5.5-3.8L6.5 21V4.75Z" /></svg></button></div></div>
           <section class="article-panel summary-panel">
             <div class="panel-heading"><h2>1차 핵심 요약</h2><span class="summary-badge">전체 흐름</span></div>
             <ul class="summary-list">${summaryLines.map((line) => `<li>${highlightDetailText(line)}</li>`).join("")}</ul>
             ${renderDetailEvents(events)}
           </section>
+          ${watchImpactBanner}
           <section class="article-panel detail-explorer" aria-label="상세 분석 탐색">
             <div class="detail-tabs" role="tablist" aria-label="상세 정보 탭">
               <button type="button" role="tab" class="detail-tab ${state.detailTab === "sections" ? "active" : ""}" aria-selected="${state.detailTab === "sections"}" data-action="detail-tab" data-tab="sections">파트별 핵심 ${sections.length ? `<span>${sections.length}</span>` : ""}</button>
@@ -2251,7 +2448,7 @@ function renderDetail(id, targetGameId = "aion2") {
             <div class="detail-tab-panel" role="tabpanel">${activeTabBody}</div>
           </section>
           <section class="article-panel community-notice-actions"><div><span class="page-eyebrow">DISCUSS THIS NOTICE</span><h2>이 공지에 대해 이야기해 보세요</h2><p>공식 원문과 필요한 분석 항목을 연결해 질문하거나 토론할 수 있습니다.</p></div><div><a class="secondary-button" href="#/community/new?gameId=${encodeURIComponent(targetGameId)}&type=question&newsId=${encodeURIComponent(item.id)}">이 공지로 질문하기</a><a class="primary-button" href="#/community/new?gameId=${encodeURIComponent(targetGameId)}&type=discussion&newsId=${encodeURIComponent(item.id)}">토론 시작하기</a></div></section>
-          <section class="article-panel action-panel"><div><strong>정보가 정확하지 않나요?</strong><p>날짜, 수치, 직업 정보나 출처 문제를 알려주세요.</p></div><button class="secondary-button" data-action="report">정보 신고</button></section>
+          <section class="article-panel action-panel"><div><strong>정보가 정확하지 않나요?</strong><p>날짜, 수치, 직업 정보나 출처 오류를 운영팀 건의함으로 바로 제보할 수 있습니다.</p></div><button class="secondary-button" data-action="report" data-id="${escapeHTML(item.id)}">오류 제보</button></section>
           <a class="back-link" href="${listHref}">← ${escapeHTML(displayNewsCategory(item))} 목록</a>
         </article>
         <aside class="detail-side">
@@ -2675,10 +2872,12 @@ function render() {
   else if (kind === "dokkaebi-detail") page = renderDokkaebiDetail(detailId());
   else if (kind === "dokkaebi-tasks") page = renderTasksPage("dokkaebi-world");
   else if (kind === "dokkaebi-bookmarks") page = renderBookmarksPage("dokkaebi-world");
+  else if (kind === "dokkaebi-history") page = renderHistoryPage("dokkaebi-world");
   else if (kind === "game-hub") page = renderCatalogGamePage();
   else if (["news", "notices", "updates", "cm-stories"].includes(kind)) page = renderFeedPage(kind);
   else if (kind === "tasks") page = renderTasksPage("aion2");
   else if (kind === "bookmarks") page = renderBookmarksPage("aion2");
+  else if (kind === "history") page = renderHistoryPage("aion2");
   else if (kind === "dashboard") page = renderDashboardPage();
   else if (kind === "settings") page = renderSettingsPage();
   else if (kind === "feedback") page = renderFeedbackPage();
@@ -2715,14 +2914,16 @@ function render() {
   }
 }
 
-function openDialog(kind) {
+function openDialog(kind, targetId = "") {
   const dialog = app.querySelector("#app-dialog");
   const content = app.querySelector("#dialog-content");
   if (!dialog || !content) return;
   if (kind === "login") {
     content.innerHTML = `<button class="dialog-close" data-action="close-dialog" aria-label="닫기">×</button><span class="page-eyebrow">TODAYPATCH ACCOUNT</span><h2 id="dialog-title">계정 로그인</h2><p>로그인하면 커뮤니티 기록과 팔로우, 북마크, 읽음 상태, 할 일 및 개인 메모를 계정에 저장해 여러 기기에서 이어서 사용할 수 있습니다.</p><button class="primary-button dialog-primary" type="button" data-action="community-login">로그인 또는 계정 만들기</button>`;
   } else {
-    content.innerHTML = `<button class="dialog-close" data-action="close-dialog" aria-label="닫기">×</button><span class="page-eyebrow">REPORT INFORMATION</span><h2 id="dialog-title">정보 신고</h2><p>잘못된 날짜·수치·직업 정보나 오래된 공략을 알려주세요.</p><form id="report-form"><label for="report-reason">신고 내용</label><select id="report-reason" name="reason"><option>날짜 또는 기간이 달라요</option><option>직업·스킬 정보가 달라요</option><option>패치 버전이 오래됐어요</option><option>출처 링크가 열리지 않아요</option><option>기타</option></select><label for="report-detail">자세한 내용</label><textarea id="report-detail" name="detail" rows="3" placeholder="확인한 내용을 적어주세요."></textarea><button class="primary-button dialog-primary" type="submit">신고 내용 확인</button></form><span class="dialog-note">프로토타입에서는 신고가 저장되지 않습니다.</span>`;
+    const item = allNewsItems.find((entry) => entry.id === targetId);
+    const pageContext = item ? `${homeGameMeta(item.gameId || game.id).name} · ${item.title}` : currentRoute();
+    content.innerHTML = `<button class="dialog-close" data-action="close-dialog" aria-label="닫기">×</button><span class="page-eyebrow">REPORT INFORMATION</span><h2 id="dialog-title">정보 오류 제보</h2><p>잘못된 날짜·수치·직업 정보나 요약 누락을 알려주시면 운영팀 건의함에 즉시 접수됩니다.</p><form id="report-form" data-context="${escapeHTML(pageContext)}"><label for="report-reason">제보 유형</label><select id="report-reason" name="reason"><option>날짜 또는 기간이 달라요</option><option>직업·스킬·수치 정보가 달라요</option><option>AI 요약 내용이 누락·오류예요</option><option>출처 링크가 열리지 않아요</option><option>기타</option></select><label for="report-detail">자세한 내용</label><textarea id="report-detail" name="detail" rows="3" minlength="5" maxlength="1800" placeholder="확인한 오류 내용을 5자 이상 적어주세요" required></textarea><button class="primary-button dialog-primary" type="submit">오류 제보 보내기</button></form><span class="dialog-note">접수된 내용은 운영팀 검토 화면에 전달됩니다.</span>`;
   }
   dialog.showModal();
 }
@@ -2999,6 +3200,57 @@ app.addEventListener("click", (event) => {
       showToast(`쿠폰 코드: ${code}`);
     }
   }
+  if (action === "toggle-coupon-used") {
+    const code = String(button.dataset.code || "").toUpperCase();
+    if (!code) return;
+    const current = usedCoupons();
+    const exists = current.includes(code);
+    writeStorage("todaypatch.usedCoupons", exists ? current.filter((c) => c !== code) : [...current, code]);
+    render();
+    showToast(exists ? `쿠폰 ${code} 사용 표시를 해제했어요.` : `쿠폰 ${code}를 사용 완료로 표시했어요.`);
+  }
+  if (action === "share-patch-summary") {
+    const item = allNewsItems.find((entry) => entry.id === id);
+    if (!item) return;
+    const gMeta = homeGameMeta(item.gameId || game.id);
+    const lines = splitSentences(item.summary || item.excerpt).slice(0, 3);
+    const matched = matchingWatchKeywordsForItem(item);
+    const shareText = [
+      `[${gMeta.name} · ${displayNewsCategory(item)}] ${item.title} (${item.date})`,
+      ...lines.map((line) => `• ${line}`),
+      ...(matched.length ? [`★ 관심 키워드: ${matched.join(", ")}`] : []),
+      `공식 원문: ${item.url}`,
+    ].join("\n");
+    const done = () => showToast("디스코드·카톡방 공유용 패치 요약을 복사했어요.");
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareText).then(done).catch(() => showToast("요약을 복사하지 못했어요."));
+    } else {
+      done();
+    }
+  }
+  if (action === "add-watch-keyword") {
+    const kw = String(button.dataset.keyword || "").trim().slice(0, 24);
+    if (!kw) return;
+    const current = watchKeywords();
+    if (current.includes(kw)) return;
+    if (current.length >= 20) {
+      showToast("관심 키워드는 최대 20개까지 등록할 수 있어요.");
+      return;
+    }
+    writeStorage("todaypatch.watchKeywords", [...current, kw]);
+    render();
+    showToast(`#${kw} 키워드를 구독했어요.`);
+  }
+  if (action === "remove-watch-keyword") {
+    const kw = String(button.dataset.keyword || "");
+    writeStorage("todaypatch.watchKeywords", watchKeywords().filter((item) => item !== kw));
+    render();
+    showToast(`#${kw} 키워드 구독을 해제했어요.`);
+  }
+  if (action === "history-filter") {
+    state.historyFilter = button.dataset.filter || "전체";
+    render();
+  }
   if (action === "jump-to-section") {
     const idx = Number(button.dataset.sectionIndex);
     if (!Number.isInteger(idx) || idx < 0) return;
@@ -3035,7 +3287,7 @@ app.addEventListener("click", (event) => {
     showToast("게시물 읽음 표시 기록을 초기화했어요.");
   }
   if (action === "login") openDialog("login");
-  if (action === "report") openDialog("report");
+  if (action === "report") openDialog("report", id || detailId() || "");
   if (action === "close-dialog") app.querySelector("#app-dialog").close();
 });
 
@@ -3052,6 +3304,15 @@ app.addEventListener("input", (event) => {
   if (event.target.id === "dokkaebi-search") {
     state.dokkaebiQuery = event.target.value;
     drawDokkaebiNewsList();
+  }
+  if (event.target.id === "history-search") {
+    state.historyQuery = event.target.value;
+    render();
+    const input = app.querySelector("#history-search");
+    if (input) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
   }
 });
 
@@ -3209,10 +3470,55 @@ app.addEventListener("submit", (event) => {
     showToast("작성한 글을 저장했어요.");
     return;
   }
+  if (event.target.id === "settings-keyword-form") {
+    event.preventDefault();
+    const kw = String(new FormData(event.target).get("keyword") || "").trim().replace(/^#/, "").slice(0, 24);
+    if (!kw) return;
+    const current = watchKeywords();
+    if (current.includes(kw)) {
+      showToast("이미 등록된 키워드예요.");
+      return;
+    }
+    if (current.length >= 20) {
+      showToast("관심 키워드는 최대 20개까지 등록할 수 있어요.");
+      return;
+    }
+    writeStorage("todaypatch.watchKeywords", [...current, kw]);
+    render();
+    showToast(`#${kw} 키워드를 구독했어요.`);
+    return;
+  }
   if (event.target.id === "report-form") {
     event.preventDefault();
-    app.querySelector("#app-dialog").close();
-    showToast("신고 내용을 확인했어요. 저장 기능은 서비스 연동 후 제공됩니다.");
+    const formData = new FormData(event.target);
+    const reason = String(formData.get("reason") || "정보 오류").trim();
+    const detail = String(formData.get("detail") || "").trim();
+    const pageContext = String(event.target.dataset.context || currentRoute()).slice(0, 120);
+    if (detail.length < 5) {
+      showToast("오류 내용을 5자 이상 자세히 적어 주세요.");
+      return;
+    }
+    void (async () => {
+      try {
+        const res = await fetch("/api/community/feedback", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            category: "ai",
+            title: `[정보 제보] ${reason}`.slice(0, 100),
+            body: detail,
+            pageContext,
+          }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(payload.error || "제보 접수에 실패했습니다.");
+        app.querySelector("#app-dialog")?.close();
+        showToast("오류 제보를 운영팀 건의함에 접수했어요. 감사합니다!");
+      } catch (err) {
+        showToast(err?.message || "서버에 연결하지 못해 제보를 저장하지 못했어요.");
+      }
+    })();
   }
 });
 
