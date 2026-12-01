@@ -5,6 +5,8 @@
   "description": "오늘의 패치 멀티게임 소식과 커뮤니티 UI 프로토타입",
   "scripts": {
     "crawl": "node scripts/crawl-aion2.js",
+    "crawl:dokkaebi": "node scripts/crawl-dokkaebi.js",
+    "crawl:all": "node scripts/crawl-aion2.js && node scripts/crawl-dokkaebi.js",
     "start": "node server.js"
   },
   "dependencies": {

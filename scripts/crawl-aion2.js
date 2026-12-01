@@ -691,6 +691,11 @@ async function summarizeWithAI(items) {
 async function readExistingGameData() {
   try {
     const source = await fs.readFile(dataPath, "utf8");
+    const assignMatch = source.match(/Object\.assign\(window\.todaypatchGameData \|\| \{\}, (\{[\s\S]*\})\);?\s*$/);
+    if (assignMatch) {
+      const data = JSON.parse(assignMatch[1]);
+      return data.aion2 && typeof data.aion2 === "object" ? data.aion2 : null;
+    }
     const assignment = "window.todaypatchGameData = ";
     if (!source.startsWith(assignment)) return null;
     const data = JSON.parse(source.slice(assignment.length).replace(/;\s*$/, ""));
@@ -761,7 +766,7 @@ async function main() {
       newsItems,
     },
   };
-  const generatedData = `window.todaypatchGameData = ${JSON.stringify(output, null, 2)};\n`;
+  const generatedData = `window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, ${JSON.stringify(output, null, 2)});\n`;
   await fs.writeFile(dataPath, generatedData, "utf8");
   console.log(`아이온2 크롤링 및 AI 분석 완료: 공지 ${newsItems.filter((item) => item.sourceKey === "notice").length}건, 업데이트 ${newsItems.filter((item) => item.sourceKey === "update").length}건, CM 아지트 ${newsItems.filter((item) => item.sourceKey === "cm-story").length}건`);
   console.log(`기준일: ${sinceDate} · 최근 패치 날짜: ${latestPatch?.date || "기준일 이후 업데이트 노트 없음"}`);

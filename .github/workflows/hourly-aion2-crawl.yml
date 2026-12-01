@@ -32,12 +32,19 @@ jobs:
           AION2_CRAWL_SINCE: "2026-11-18"
           GEMINI_MODEL: "gemini-3.5-flash"
 
+      - name: Crawl and analyze new Dokkaebi World posts
+        run: node scripts/crawl-dokkaebi.js
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DOKKAEBI_CRAWL_SINCE: "2026-11-24"
+          GEMINI_MODEL: "gemini-3.5-flash"
+
       - name: Commit data when it changed
         env:
           ACTOR_NAME: ${{ github.actor }}
           ACTOR_ID: ${{ github.actor_id }}
         run: |
-          if git diff --quiet -- data/aion2.js; then
+          if git diff --quiet -- data/aion2.js data/dokkaebi.js; then
             echo "No new or updated post data; skipping commit."
             exit 0
           fi
@@ -45,7 +52,7 @@ jobs:
           # Vercel Hobby deployments require the project owner to author the commit.
           git config user.name "$ACTOR_NAME"
           git config user.email "${ACTOR_ID}+${ACTOR_NAME}@users.noreply.github.com"
-          git add -- data/aion2.js
-          git commit -m "chore(data): 아이온2 공지 자동 업데이트"
+          git add -- data/aion2.js data/dokkaebi.js
+          git commit -m "chore(data): 아이온2·도깨비의 세계 공지 자동 업데이트"
           git pull --rebase --autostash origin main
           git push origin HEAD:main
