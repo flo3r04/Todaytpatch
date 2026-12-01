@@ -18,10 +18,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -47,4 +47,5 @@ jobs:
           git config user.email "${ACTOR_ID}+${ACTOR_NAME}@users.noreply.github.com"
           git add -- data/aion2.js
           git commit -m "chore(data): 아이온2 공지 자동 업데이트"
+          git pull --rebase --autostash origin main
           git push origin HEAD:main

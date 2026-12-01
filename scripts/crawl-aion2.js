@@ -126,17 +126,32 @@ function makeExcerpt(bodyText, fallback) {
   return excerpt.length > 180 ? `${excerpt.slice(0, 177).trimEnd()}…` : excerpt;
 }
 
-async function fetchJson(url, referer) {
-  const response = await fetch(url, {
-    headers: {
-      Accept: "application/json",
-      Origin: "https://aion2.plaync.com",
-      Referer: referer,
-      "User-Agent": "Todaypatch/1.0 (AION2 official board crawler)",
-    },
-  });
-  if (!response.ok) throw new Error(`공식 게시판 응답 오류: HTTP ${response.status} (${url})`);
-  return response.json();
+async function fetchJson(url, referer, attempt = 0) {
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
+        Origin: "https://aion2.plaync.com",
+        Referer: referer,
+        "User-Agent": "Mozilla/5.0 (compatible; Todaypatch/1.0; AION2 official board crawler)",
+      },
+    });
+    if (!response.ok) {
+      if ([429, 500, 502, 503, 504].includes(response.status) && attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, (attempt + 1) * 1500));
+        return fetchJson(url, referer, attempt + 1);
+      }
+      throw new Error(`공식 게시판 응답 오류: HTTP ${response.status} (${url})`);
+    }
+    return response.json();
+  } catch (error) {
+    if (attempt < 2 && !String(error.message || "").includes("HTTP 40")) {
+      await new Promise((resolve) => setTimeout(resolve, (attempt + 1) * 1500));
+      return fetchJson(url, referer, attempt + 1);
+    }
+    throw error;
+  }
 }
 
 async function crawlBoard(board) {
@@ -210,14 +225,145 @@ function listedUpdatedAt(article) {
   return article.timestamps?.updatedAt || article.timestamps?.updateDateTime || null;
 }
 
-function needsArticleRefresh(entry, existingItem) {
+function needsArticleRefresh(entry, existingItem, hasApiKey = false) {
   if (!existingItem) return true;
+  if (hasApiKey && existingItem.summaryProvider === "local-fallback") return true;
   const listedTimestamp = listedUpdatedAt(entry.article);
   if (!listedTimestamp) return false;
   if (!existingItem.updatedAt) return true;
   const listedTime = Date.parse(listedTimestamp);
   const existingTime = Date.parse(existingItem.updatedAt);
   return Number.isFinite(listedTime) && (!Number.isFinite(existingTime) || listedTime > existingTime);
+}
+
+function normalizeLocalDate(year, month, day, hour = "", minute = "") {
+  const y = Number(year);
+  const m = Number(month);
+  const d = Number(day);
+  const check = new Date(Date.UTC(y, m - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return "";
+  if (hour && (Number(hour) > 23 || Number(minute || 0) > 59)) return "";
+  const base = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  return hour ? `${base}T${String(hour).padStart(2, "0")}:${String(minute || "00").padStart(2, "0")}` : base;
+}
+
+function extractLocalEvents(item, lines) {
+  const postedYear = Number(koreanDateKey(item.postedAt).slice(0, 4)) || new Date().getFullYear();
+  const postedMonth = Number(koreanDateKey(item.postedAt).slice(5, 7)) || 1;
+  const datePattern = /(?:(\d{4})\s*(?:년|[./-])\s*(\d{1,2})\s*(?:월|[./-])\s*(\d{1,2})\s*일?|(?<!\d)(\d{1,2})\s*(?:월|[./-])\s*(\d{1,2})\s*일?)(?:\s*\([^)]*\))?(?:\s*(?:(\d{1,2}):(\d{2})|(\d{1,2})시(?:\s*(\d{1,2})분)?))?/g;
+  const topicPattern = /이벤트|시즌|쿠폰|보상|점검|만료|종료|마감|기간|서버\s*이전|신청|운영정책|적용/i;
+  const events = [];
+  const seen = new Set();
+
+  for (const line of lines) {
+    if (events.length >= 6) break;
+    if (!topicPattern.test(line)) continue;
+    const dates = [];
+    for (const match of line.matchAll(datePattern)) {
+      let year = Number(match[1]) || postedYear;
+      const month = Number(match[2] || match[4]);
+      const day = Number(match[3] || match[5]);
+      if (!match[1] && month < postedMonth - 1) year += 1;
+      const hour = match[6] || match[8] || "";
+      const minute = match[7] || match[9] || (hour ? "00" : "");
+      const value = normalizeLocalDate(year, month, day, hour, minute);
+      if (value && isCalendarDateValue(value)) dates.push(value);
+    }
+    if (!dates.length) continue;
+    const isRange = dates.length > 1 && /~|～|부터|까지|기간/.test(line);
+    const startAt = isRange || /시작|오픈|적용|점검/.test(line) ? dates[0] : "";
+    const endAt = isRange || /종료|마감|까지/.test(line) ? dates[dates.length - 1] : "";
+    const deadlineAt = /만료|마감|기한|수령/.test(line) ? dates[dates.length - 1] : "";
+    if (!startAt && !endAt && !deadlineAt) continue;
+
+    const cleanTitle = line.replace(/^[•·\-*▪■●◆▶\s]+/, "").split(/[:：]/)[0].trim().slice(0, 48) || item.title.slice(0, 48);
+    const dedupeKey = `${cleanTitle}|${startAt}|${endAt}|${deadlineAt}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+
+    const type = /시즌/i.test(line) ? "season"
+      : /서버\s*이전/i.test(line) ? "server-transfer"
+        : /쿠폰|보상|만료|수령/i.test(line) ? "reward-deadline"
+          : /정책/i.test(line) ? "policy"
+            : /이벤트|출석|PC\s*방/i.test(line) ? "event" : "other";
+    events.push({
+      title: cleanTitle,
+      type,
+      startAt,
+      endAt,
+      deadlineAt,
+      conditions: [],
+      reward: /보상|쿠폰|지급|선물/.test(line) ? line.slice(0, 120) : "",
+      details: line.slice(0, 180),
+    });
+  }
+  return events;
+}
+
+function summarizeLocally(item) {
+  const rawLines = String(item.bodyText || "")
+    .split(/\r?\n+/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const greetingPattern = /^(?:안녕하세요|AION2\s*[–-]|아이온2입니다|감사합니다\.?|고맙습니다\.?)/i;
+  const meaningfulLines = rawLines.filter((line) => line.length >= 6 && !greetingPattern.test(line));
+  const headingPattern = /^(?:\[[^\]]{2,40}\]|[■●◆▶▪★※]\s*.{2,45}|\d+\.\s*.{2,45})$/;
+
+  const sections = [];
+  let current = { heading: `${item.category} 주요 안내`, lines: [] };
+  for (const line of meaningfulLines) {
+    if (headingPattern.test(line) && line.length <= 60) {
+      if (current.lines.length) sections.push(current);
+      current = { heading: line.replace(/^[\[\]■●◆▶▪★※\s]+|[\]]+$/g, "").trim() || `${item.category} 세부 내용`, lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  if (current.lines.length) sections.push(current);
+
+  const normalizedSections = (sections.length ? sections : [{ heading: `${item.category} 핵심 내용`, lines: meaningfulLines.length ? meaningfulLines : [item.title] }])
+    .slice(0, 12)
+    .map((sec) => {
+      const cleaned = sec.lines.map((l) => l.replace(/^[•·\-*]\s*/, "").trim()).filter(Boolean);
+      const summaryLines = cleaned.slice(0, 3);
+      const detailCandidates = cleaned.filter((l) => /[0-9]|일시|기간|보상|쿠폰|점검|변경|추가|수정|제한|대상|지급|확률/.test(l));
+      const importantDetails = [...new Set((detailCandidates.length ? detailCandidates : cleaned.slice(0, 5)))].slice(0, 10);
+      return {
+        heading: sec.heading.slice(0, 60),
+        summary: summaryLines.join("\n") || item.title,
+        importantDetails,
+      };
+    });
+
+  const summarySentences = meaningfulLines
+    .filter((line) => !headingPattern.test(line))
+    .map((line) => line.replace(/^[•·\-*]\s*/, "").trim())
+    .filter((line) => line.length >= 10)
+    .slice(0, 6);
+  const summary = (summarySentences.length ? summarySentences : [item.excerpt || item.title]).join("\n");
+
+  const fullText = `${item.title} ${item.bodyText}`;
+  const impacts = [];
+  if (/점검|임시\s*점검|정기\s*점검/i.test(fullText)) impacts.push("점검 시간 동안 게임 접속 및 일부 서비스 이용이 제한될 수 있으므로 점검 일정을 미리 확인해 주세요.");
+  if (/쿠폰|보상|우편|지급|선물/i.test(fullText)) impacts.push("보상 또는 쿠폰 관련 안내가 포함되어 있어 수령 기한과 대상 조건을 확인하는 것이 좋습니다.");
+  if (/업데이트|패치|스킬|클래스|직업|밸런스|던전|어비스/i.test(fullText)) impacts.push("게임 콘텐츠나 시스템 변경 사항이 포함되어 있으므로 플레이 전 주요 변경 항목을 확인해 주세요.");
+  if (/이벤트|시즌|출석/i.test(fullText)) impacts.push("진행 기간과 참여 조건이 있는 이벤트·시즌 안내가 포함되어 있습니다.");
+  if (/운영정책|제재|불법|오류|수정/i.test(fullText)) impacts.push("운영 정책이나 오류 수정 안내가 포함되어 있으니 세부 항목과 원문을 함께 확인해 주세요.");
+  if (!impacts.length) impacts.push("공식 게시물 본문에서 핵심 문장과 세부 항목을 자동 추출해 정리했습니다.");
+  impacts.push("정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.");
+
+  const events = extractLocalEvents(item, meaningfulLines);
+  return {
+    ...item,
+    summary,
+    analysis: impacts.join("\n"),
+    sections: normalizedSections,
+    events,
+    keyPoints: normalizedSections.flatMap((section) => section.importantDetails).slice(0, 20),
+    excerpt: makeExcerpt(summary, item.excerpt),
+    summaryProvider: "local-fallback",
+    summaryModel: "rule-based-extractor",
+  };
 }
 
 function responseOutputText(response) {
@@ -444,8 +590,8 @@ async function summarizeBatch(items, apiKey, attempt = 0, formatAttempt = 0, qua
 
   if (!validResult) {
     if (formatAttempt === 0) {
-      console.warn(`Gemma 4 요약 형식 검증 실패(${formatError || "필수 필드 누락"}). 같은 모델로 한 번 다시 요청합니다.`);
-      return summarizeBatch(items, apiKey, attempt, formatAttempt + 1, qualityAttempt);
+      console.warn(`AI 요약 형식 검증 실패(${formatError || "필수 필드 누락"}). 같은 모델(${activeAiModel})로 한 번 다시 요청합니다.`);
+      return summarizeBatch(items, apiKey, attempt, formatAttempt + 1, qualityAttempt, modelIndex);
     }
     throw new Error(`Google AI Studio 요약 응답 형식이 올바르지 않습니다${formatError ? `: ${formatError}` : "."}`);
   }
@@ -472,8 +618,8 @@ async function summarizeBatch(items, apiKey, attempt = 0, formatAttempt = 0, qua
 
   if (tooBrief.length) {
     if (qualityAttempt === 0) {
-      console.warn(`Gemma 4 분석이 너무 짧아 본문을 다시 확인합니다: ${tooBrief.slice(0, 3).join(", ")}`);
-      return summarizeBatch(items, apiKey, attempt, formatAttempt, qualityAttempt + 1);
+      console.warn(`AI 분석이 너무 짧아 본문을 다시 확인합니다(${activeAiModel}): ${tooBrief.slice(0, 3).join(", ")}`);
+      return summarizeBatch(items, apiKey, attempt, formatAttempt, qualityAttempt + 1, modelIndex);
     }
     throw new Error(`AI 분석 분량이 기준보다 짧아 데이터를 갱신하지 않았습니다: ${tooBrief.slice(0, 3).join(", ")}`);
   }
@@ -509,17 +655,35 @@ async function summarizeBatch(items, apiKey, attempt = 0, formatAttempt = 0, qua
 }
 
 async function summarizeWithAI(items) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY 환경 변수가 필요합니다. 기존 수집 데이터는 변경하지 않습니다.");
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) {
+    console.warn("GEMINI_API_KEY가 설정되지 않아 규칙 기반 자동 요약 모드로 수집합니다. (GitHub Secrets에 GEMINI_API_KEY를 등록하면 AI 심층 요약이 자동 적용됩니다.)");
+    return items.map(summarizeLocally);
+  }
 
   const summarized = [];
   const batches = createSummaryBatches(items);
   console.log(`AI 분석 시작: 총 ${items.length}개 게시물 (${batches.length}개 배치, 모델: ${activeAiModel})`);
   let index = 0;
+  let aiDisabled = false;
   for (const batch of batches) {
     index++;
+    if (aiDisabled) {
+      summarized.push(...batch.map(summarizeLocally));
+      continue;
+    }
     console.log(`[${index}/${batches.length}] AI 요약 진행 중: ${batch.map((b) => b.title.slice(0, 30)).join(", ")}...`);
-    summarized.push(...await summarizeBatch(batch, apiKey));
+    try {
+      summarized.push(...await summarizeBatch(batch, apiKey));
+    } catch (error) {
+      const msg = String(error?.message || error);
+      console.warn(`[${index}/${batches.length}] AI 요약 실패 → 규칙 기반 자동 요약으로 폴백합니다: ${msg}`);
+      if (/HTTP 400|HTTP 401|HTTP 403|API key/i.test(msg)) {
+        console.warn("GEMINI_API_KEY 인증/권한 오류가 감지되어 남은 항목도 규칙 기반 요약으로 처리합니다.");
+        aiDisabled = true;
+      }
+      summarized.push(...batch.map(summarizeLocally));
+    }
   }
   return summarized;
 }
@@ -538,7 +702,7 @@ async function readExistingGameData() {
 
 async function main() {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(sinceDate)) throw new Error("AION2_CRAWL_SINCE는 YYYY-MM-DD 형식이어야 합니다.");
-  if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY 환경 변수가 필요합니다. 기존 수집 데이터는 변경하지 않습니다.");
+  const hasApiKey = Boolean((process.env.GEMINI_API_KEY || "").trim());
   const existingGameData = await readExistingGameData();
   const existingItems = Array.isArray(existingGameData?.newsItems) ? existingGameData.newsItems : [];
   const existingById = new Map(existingItems.map((item) => [item.id, item]));
@@ -547,6 +711,7 @@ async function main() {
   const articlesToRefresh = regularArticles.filter((entry) => needsArticleRefresh(
     entry,
     existingById.get(`${entry.board.key}-${entry.article.id}`),
+    hasApiKey,
   ));
   const baselineEntry = boardArticles.find((entry) => entry.comparisonOnly);
   const crawledItems = await mapWithConcurrency(articlesToRefresh, 4, crawlArticle);
@@ -562,7 +727,7 @@ async function main() {
   const needsBaselineRefresh = Boolean(baselineEntry && (
     !comparisonBaseline
     || comparisonBaseline.id !== baselineId
-    || needsArticleRefresh(baselineEntry, comparisonBaseline)
+    || needsArticleRefresh(baselineEntry, comparisonBaseline, hasApiKey)
   ));
   if (needsBaselineRefresh) {
     try {
