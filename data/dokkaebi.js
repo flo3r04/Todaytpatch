@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "dokkaebi-world": {
     "lastPatchDate": "2026. 12. 02.",
-    "crawledAt": "2026-12-03T18:10:20.727Z",
+    "crawledAt": "2026-12-05T01:48:11.028Z",
     "sinceDate": "2026-11-24",
     "sources": [
       {
@@ -219,6 +219,141 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "dokkaebi-notice-1230724",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "<49차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내",
+        "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1230724",
+        "postedAt": "2026-12-04T08:14:43+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 04.",
+        "meta": "2026. 12. 04. 게시",
+        "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n비정상적인 게임 진행을 한 계정에 대한 조사를 진행하였으며,\n확인된 내용에 따라 계정 영구 제재 및 보호 조치 를 진행하였습니다.\n도깨비의세계를 영리 목적으로 조직적, 집단적인 이용 또는 이를 시도하는 행위는\n정상적으로 게임을 즐기시는 도사님들께 피해를 주고, 게임 내 이용 질서를 저해할 수 있습니다.\n앞으로도 관련 행위에 대한 모니터링과 조사를 지속하고,",
+        "analysis": "운영 정책이나 제재·오류 수정 안내가 포함되어 있으니 세부 항목을 확인해 주세요.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n비정상적인 게임 진행을 한 계정에 대한 조사를 진행하였으며,\n확인된 내용에 따라 계정 영구 제재 및 보호 조치 를 진행하였습니다.",
+            "importantDetails": [
+              "📢 <49차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내"
+            ]
+          },
+          {
+            "heading": "1. 조치일",
+            "summary": "2026년 12월 4일(금)",
+            "importantDetails": [
+              "2026년 12월 4일(금)"
+            ]
+          },
+          {
+            "heading": "2. 조치 내용",
+            "summary": "영구 제재: 860개\n보호 조치: 2,067개",
+            "importantDetails": [
+              "영구 제재: 860개",
+              "보호 조치: 2,067개"
+            ]
+          },
+          {
+            "heading": "3. 조치 사유",
+            "summary": "[카카오게임즈 운영정책 위반]\n⁘ 제재 및 보호 조치 내역\n| 비정상적인 게임 진행",
+            "importantDetails": [
+              "[카카오게임즈 운영정책 위반]",
+              "⁘ 제재 및 보호 조치 내역",
+              "| 비정상적인 게임 진행",
+              "계정 보호 조치",
+              "| 도용 및 해킹 방지를 위한 임시 잠금"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "📢 <49차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내",
+          "2026년 12월 4일(금)",
+          "영구 제재: 860개",
+          "보호 조치: 2,067개",
+          "[카카오게임즈 운영정책 위반]",
+          "⁘ 제재 및 보호 조치 내역",
+          "| 비정상적인 게임 진행",
+          "계정 보호 조치",
+          "| 도용 및 해킹 방지를 위한 임시 잠금"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
+      {
+        "id": "dokkaebi-notice-1230699",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "12월 4일(금) 문제 현상 해결을 위한 마켓 업데이트 안내",
+        "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1230699",
+        "postedAt": "2026-12-04T07:34:27+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 04.",
+        "meta": "2026. 12. 04. 게시",
+        "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n12월 4일(금) 낙화의 전장에서 안전지대의 출입문이 사라지는 현상 수정을 위한\nPC 버전 및 Android(구글) 마켓 업데이트가 진행되었습니다.\n원활한 게임 이용을 위해 업데이트를 진행하신 후 이용해 주시기 바랍니다.\n자세한 사항은 아래 내용을 확인해주시기 바랍니다.\n📢 12월 4일(금) 문제 현상 해결을 위한 마켓 업데이트 안내",
+        "analysis": "신규 콘텐츠나 밸런스·시스템 변경 사항이 포함되어 있으므로 플레이 전 주요 변경 항목을 확인해 주세요.\n운영 정책이나 제재·오류 수정 안내가 포함되어 있으니 세부 항목을 확인해 주세요.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n12월 4일(금) 낙화의 전장에서 안전지대의 출입문이 사라지는 현상 수정을 위한\nPC 버전 및 Android(구글) 마켓 업데이트가 진행되었습니다.",
+            "importantDetails": [
+              "12월 4일(금) 낙화의 전장에서 안전지대의 출입문이 사라지는 현상 수정을 위한",
+              "📢 12월 4일(금) 문제 현상 해결을 위한 마켓 업데이트 안내",
+              "낙화의 전장에서 안전지대의 출입문이 사라지는 현상 수정"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "12월 4일(금) 낙화의 전장에서 안전지대의 출입문이 사라지는 현상 수정을 위한",
+          "📢 12월 4일(금) 문제 현상 해결을 위한 마켓 업데이트 안내",
+          "낙화의 전장에서 안전지대의 출입문이 사라지는 현상 수정"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
+      {
+        "id": "dokkaebi-notice-1230559",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "도깨비의세계 크리에이터 프로그램 '묘롱단' 선정 결과 안내",
+        "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1230559",
+        "postedAt": "2026-12-04T03:00:35+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 04.",
+        "meta": "2026. 12. 04. 게시",
+        "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n지난 11월 18일(수)부터 11월 24일(화)까지 진행된\n도깨비의세계 공식 크리에이터 프로그램 '묘롱단' 모집이 종료되었습니다.\n안내에 앞서, 도깨비의세계에 대한 애정과 열정을 담아\n묘롱단에 지원해 주신 모든 크리에이터 여러분께 진심으로 감사드립니다.\n앞으로 도깨비의세계의 다양한 소식과 유익한 정보를 전해 주실 묘롱단 크리에이터를 소개합니다.",
+        "analysis": "도깨비의 세계 공식 포럼 원문에서 핵심 문장과 세부 항목을 자동 추출해 정리했습니다.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n지난 11월 18일(수)부터 11월 24일(화)까지 진행된\n도깨비의세계 공식 크리에이터 프로그램 '묘롱단' 모집이 종료되었습니다.",
+            "importantDetails": [
+              "지난 11월 18일(수)부터 11월 24일(화)까지 진행된",
+              "⁘ 묘롱단 선정 대상자",
+              "예비 묘롱단이 추가로 대기 중입니다!"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "지난 11월 18일(수)부터 11월 24일(화)까지 진행된",
+          "⁘ 묘롱단 선정 대상자",
+          "예비 묘롱단이 추가로 대기 중입니다!"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "dokkaebi-notice-1230292",
         "gameId": "dokkaebi-world",
