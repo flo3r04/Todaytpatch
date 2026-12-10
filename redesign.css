@@ -58,12 +58,20 @@
 }
 
 body {
-  font-family: "Wanted Sans Variable", "Wanted Sans", "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+  font-family: "Wanted Sans Variable", "Wanted Sans", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-rendering: optimizeLegibility;
   line-height: 1.65;
   letter-spacing: -.005em;
   font-variant-numeric: tabular-nums;
 }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 글자 잘림 방지: 말줄임 요소에도 위아래 여유를 주고, 본문은 단어 단위로 줄바꿈 */
+.tp-t, .tp-peek, .tp-cat, .tp-who, .tp-dl-t, .tp-dl li a, .tp-rail-toc span { line-height: 1.6; padding-block: 1px; }
+.tp-rows li, .tp-pane li, .tp-checks li > *, .tp-v, .tp-lead, .tp-sec-lead, .tp-summary li, .tp-table td, .tp-finder-out, .tp-rank-t { min-width: 0; overflow-wrap: anywhere; }
+.tp-sec-h h3 { min-width: 0; overflow-wrap: anywhere; }
 
 /* 공통 버튼: 잉크 알약형 / 헤어라인 */
 .primary-button { border-radius: 999px; background: var(--ink); color: var(--surface); }
@@ -148,7 +156,8 @@ a.tp-r:hover { color: var(--ink); }
 .tp-k { padding-top: 1px; color: var(--faint); font-size: 13px; font-weight: 600; }
 .tp-v { font-size: 15px; }
 .tp-v b { font-weight: 600; }
-.tp-num { font-weight: 600; white-space: nowrap; }
+.tp-num { font-weight: 600; white-space: normal; }
+.tp-num .tp-was, .tp-num .tp-d { white-space: nowrap; }
 .tp-was { color: var(--faint); font-weight: 400; }
 .tp-d { margin-left: 2px; font-size: 13px; }
 .tp-checks { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--soft); }
