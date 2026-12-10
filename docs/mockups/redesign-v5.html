@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 패치 — 5차 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root {
+  --page: #f4f5f6;
+  --surface: #ffffff;
+  --soft: #f6f7f8;
+  --ink: #1f2328;
+  --muted: #565d67;
+  --faint: #8b919a;
+  --line: #e7e9ec;
+  --accent: #1d6a7a;
+  --accent-soft: #e7f1f3;
+  --up: #2f7d52;
+  --up-soft: #e8f3ec;
+  --down: #b9483d;
+  --down-soft: #f8ebe9;
+  --chg: #a86f1c;
+  --chg-soft: #f6efe3;
+  --gold: #b0852b;
+  --gold-soft: #f5efe1;
+  --r: 14px;
+}
+[data-theme="dark"] {
+  --page: #15181c;
+  --surface: #1c2025;
+  --soft: #23282e;
+  --ink: #e9ecef;
+  --muted: #bcc2ca;
+  --faint: #8d949d;
+  --line: #2d333a;
+  --accent: #74c3d2;
+  --accent-soft: #1f3338;
+  --up: #7fcf9e;
+  --up-soft: #1f3128;
+  --down: #f0928a;
+  --down-soft: #3a2422;
+  --chg: #e2b46a;
+  --chg-soft: #382e1f;
+  --gold: #dcb766;
+  --gold-soft: #352d1c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: "Wanted Sans Variable", "Wanted Sans", "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; font-size: 15px; line-height: 1.65; letter-spacing: -.005em; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+.mock-bar { position: sticky; top: 0; z-index: 30; display: flex; gap: 8px; align-items: center; padding: 8px 20px; background: #101215; color: #aeb4bc; font-size: 13px; }
+.mock-bar span { margin-right: auto; }
+.mock-bar button { white-space: nowrap; padding: 4px 12px; border: 1px solid #353a42; border-radius: 999px; background: transparent; color: #aeb4bc; }
+.mock-bar button[aria-pressed="true"] { border-color: #74c3d2; color: #fff; }
+
+/* Header */
+.gh { background: var(--surface); border-bottom: 1px solid var(--line); }
+.gh-in { display: flex; align-items: center; gap: 22px; width: min(1180px, calc(100% - 32px)); margin: 0 auto; height: 60px; }
+.logo { font-weight: 700; font-size: 17px; letter-spacing: -.02em; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.logo-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: var(--surface); display: grid; place-items: center; }
+.logo-mark svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.games { display: flex; gap: 2px; }
+.games a { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.games a[aria-current] { background: var(--soft); color: var(--ink); font-weight: 600; }
+.games img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.search { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--soft); color: var(--faint); font-size: 14px; width: 260px; }
+.me { width: 32px; height: 32px; border-radius: 50%; background: var(--soft); border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--muted); flex: 0 0 auto; }
+
+.wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 80px; }
+.screen[hidden] { display: none; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 20px; align-items: start; margin-top: 20px; }
+.grid > * { min-width: 0; }
+.col > * + * { margin-top: 16px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.box-h { display: flex; align-items: baseline; gap: 10px; padding: 16px 20px 10px; }
+.box-h h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
+.box-h .r { margin-left: auto; font-size: 13px; color: var(--faint); }
+
+/* Channel header */
+.ch-top { display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: center; padding: 20px 22px 16px; }
+.ch-top img { width: 56px; height: 56px; border-radius: 16px; object-fit: cover; }
+.ch-name { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1.25; }
+.ch-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 4px; font-size: 14px; color: var(--faint); }
+.ch-meta b { color: var(--muted); font-weight: 600; }
+.coupon { display: inline-flex; align-items: center; gap: 8px; padding: 3px 4px 3px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; letter-spacing: .02em; }
+.coupon button { padding: 2px 10px; border: 0; border-radius: 999px; background: var(--surface); color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+.follow { padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 14px; white-space: nowrap; color: var(--muted); }
+.tabs { display: flex; gap: 4px; padding: 0 14px; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs a { padding: 13px 10px 12px; font-size: 15px; font-weight: 500; color: var(--faint); white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; }
+.tabs a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+
+/* Tags */
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--soft); color: var(--muted); }
+.tag.gold { background: var(--gold-soft); color: var(--gold); }
+.tag.accent { background: var(--accent-soft); color: var(--accent); }
+.tag.up { background: var(--up-soft); color: var(--up); }
+.tag.down { background: var(--down-soft); color: var(--down); }
+.tag.chg { background: var(--chg-soft); color: var(--chg); }
+.up { color: var(--up); } .down { color: var(--down); } .chg { color: var(--chg); }
+
+/* Patch note card (home) */
+.note { padding: 20px 22px 0; }
+.note-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--faint); }
+.note-meta .when { margin-left: auto; }
+.note h2, .note h1 { margin: 10px 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -.025em; line-height: 1.4; }
+.lead { margin: 0; color: var(--muted); font-size: 15px; }
+.keys { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 1px; background: var(--line); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.keys li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 11px 14px; background: var(--surface); }
+.keys .k { font-size: 13px; font-weight: 600; color: var(--faint); padding-top: 1px; }
+.keys .v { font-size: 15px; }
+.keys .v b { font-weight: 600; }
+.num { font-weight: 600; white-space: nowrap; }
+.num .was { color: var(--faint); font-weight: 400; }
+.num .d { font-size: 13px; margin-left: 2px; }
+.mine-badge { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--accent); }
+
+.checks { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--soft); }
+.checks-h { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.checks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checks li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+.checks li .when { margin-left: auto; font-size: 13px; color: var(--faint); white-space: nowrap; }
+.checks li .when.soon { color: var(--down); font-weight: 600; }
+.checks li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; transform: translateY(-2px); }
+
+.talk { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px -22px 0; padding: 13px 22px; border-top: 1px solid var(--line); font-size: 14px; color: var(--faint); }
+.avatars { display: flex; }
+.av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; border: 2px solid var(--surface); flex: 0 0 auto; }
+.avatars .av + .av { margin-left: -7px; }
+.a1 { background: #c9825f; } .a2 { background: #5f9a83; } .a3 { background: #6f84b5; } .a4 { background: #a07ea0; }
+.talk b { color: var(--muted); font-weight: 600; }
+.talk .go { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; background: var(--ink); color: var(--surface); font-weight: 600; }
+.talk .go svg { width: 15px; height: 15px; }
+
+/* Board */
+.board-tools { display: flex; align-items: center; gap: 6px; padding: 0 20px 12px; flex-wrap: wrap; }
+.chip { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 500; color: var(--muted); }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.board-tools .write { margin-left: auto; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 13px; color: var(--ink); }
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.item { display: grid; grid-template-columns: 56px minmax(0, 1fr) 118px 48px 40px; gap: 10px; align-items: center; padding: 11px 20px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.item:last-child { border-bottom: 0; }
+.item .cat { font-size: 13px; color: var(--faint); }
+.item .t { font-size: 15px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .t .cm { color: var(--accent); font-size: 13px; margin-left: 4px; }
+.item .t .best { color: var(--gold); font-weight: 600; font-size: 12px; margin-right: 6px; }
+.item .who { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .who span { color: var(--faint); }
+.item .time, .item .rec { font-size: 13px; color: var(--faint); text-align: right; }
+.item .rec { color: var(--muted); }
+.item.official { background: var(--soft); }
+.item.official .cat { color: var(--accent); font-weight: 600; }
+.item.official .t { font-weight: 600; }
+.peek { grid-column: 2 / -1; margin: 4px 0 2px; font-size: 14px; color: var(--muted); }
+.peek .tag { margin-right: 6px; }
+
+/* Rail */
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 2px 12px 14px; }
+.tool { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 12px; font-size: 13px; color: var(--muted); text-align: center; }
+.tool:hover { background: var(--soft); }
+.tool .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--soft); color: var(--ink); }
+.tool .n { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: -4px; }
+.seg { display: flex; gap: 4px; padding: 0 20px 6px; }
+.rank { list-style: none; margin: 0; padding: 0 20px 12px; counter-reset: h; }
+.rank li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.rank li:first-child { border-top: 0; }
+.rank li::before { counter-increment: h; content: counter(h); font-weight: 600; color: var(--faint); }
+.rank .t { line-height: 1.45; }
+.rank .s { font-size: 12px; color: var(--faint); margin-top: 2px; }
+.dl { list-style: none; margin: 0; padding: 0 20px 14px; }
+.dl li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.dl li:first-child { border-top: 0; }
+.dday { min-width: 44px; text-align: center; padding: 1px 0; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--muted); }
+.dday.soon { background: var(--down-soft); color: var(--down); }
+
+/* ===== Detail: 정리 노트 ===== */
+.crumb { font-size: 13px; color: var(--faint); margin: 0 0 10px; }
+.coverage { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--soft); font-size: 13px; color: var(--muted); }
+.coverage b { color: var(--ink); font-weight: 600; }
+.coverage .src { margin-left: auto; color: var(--accent); font-weight: 600; }
+.toc { display: flex; gap: 6px; flex-wrap: wrap; padding: 14px 22px 18px; }
+.toc a { padding: 5px 12px; border-radius: 999px; background: var(--soft); font-size: 13px; color: var(--muted); }
+.toc a b { margin-left: 4px; color: var(--ink); font-weight: 600; }
+
+.sec { padding: 22px 22px 20px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.sec-h { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.sec-h .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); color: var(--ink); }
+.sec-h h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.sec-h .tag { margin-left: 2px; }
+.sec-h .react { margin-left: auto; font-size: 13px; color: var(--faint); white-space: nowrap; }
+.sec-lead { margin: 4px 0 14px 42px; color: var(--muted); }
+.sec-body { margin-left: 42px; }
+
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rows .what { font-size: 15px; }
+.rows .what small { display: block; font-size: 13px; color: var(--faint); margin-top: 1px; }
+.rows .how { text-align: right; font-size: 15px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; font-size: 12px; color: var(--faint); padding: 0 10px 8px 0; border-bottom: 1px solid var(--line); }
+td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.r, th.r { text-align: right; padding-right: 0; white-space: nowrap; }
+td .sub { display: block; font-size: 12px; color: var(--faint); }
+
+.finder { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); margin-bottom: 14px; }
+.finder label { font-size: 13px; font-weight: 600; color: var(--accent); }
+.finder select { padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; max-width: 220px; }
+.finder .out { grid-column: 1 / -1; font-size: 15px; }
+.finder .out b { font-weight: 600; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.slot { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); }
+.slot .time { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.slot .srv { margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.slot.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.note-s { margin: 10px 0 0; font-size: 13px; color: var(--faint); }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pane { padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; }
+.pane-h { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.pane ul { margin: 0; padding-left: 18px; color: var(--muted); }
+.pane.no .pane-h { color: var(--down); } .pane.yes .pane-h { color: var(--up); }
+
+.vote-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--faint); }
+.vote { display: inline-flex; gap: 4px; }
+.vote button { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; color: var(--muted); }
+.vote-line a { margin-left: auto; color: var(--accent); font-weight: 600; }
+
+.ev { padding: 0 20px 18px; display: grid; gap: 10px; font-size: 14px; }
+.ev-l { font-size: 12px; color: var(--faint); margin-bottom: 4px; }
+.ev-q { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--soft); color: var(--muted); }
+mark { background: var(--accent-soft); color: var(--ink); padding: 0 2px; border-radius: 3px; }
+.okbox { display: flex; gap: 8px; align-items: start; padding: 10px 12px; border-radius: 10px; background: var(--up-soft); color: var(--up); font-size: 13px; }
+.btn { display: inline-flex; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 500; font-size: 13px; color: var(--muted); }
+.bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px; margin: 4px 0 6px; }
+.bar i { display: block; border-radius: 3px; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--faint); }
+
+@media (max-width: 980px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .search { display: none; }
+  .me { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .mock-bar span { display: none; }
+  .mock-bar button:first-of-type { margin-left: auto; }
+  .games a span { display: none; }
+  .games a { padding: 4px; }
+  .ch-top { grid-template-columns: 48px 1fr; padding: 16px; }
+  .ch-top img { width: 48px; height: 48px; }
+  .ch-top .follow { grid-column: 1 / -1; }
+  .note { padding: 18px 16px 0; }
+  .talk { margin: 16px -16px 0; padding: 12px 16px; }
+  .keys li { grid-template-columns: 1fr; gap: 0; }
+  .item { grid-template-columns: minmax(0, 1fr) 34px; gap: 2px 10px; padding: 11px 16px; }
+  .item .t { grid-column: 1; grid-row: 1; white-space: normal; }
+  .item .cat { grid-column: 1; grid-row: 2; font-size: 12px; }
+  .item .who { grid-column: 1; grid-row: 3; }
+  .item .time { display: none; }
+  .item .rec { grid-column: 2; grid-row: 1 / 3; }
+  .peek { grid-column: 1 / -1; grid-row: 4; }
+  .sec { padding: 20px 16px; }
+  .sec-lead, .sec-body { margin-left: 0; }
+  .sec-h .react { display: none; }
+  .slots, .split { grid-template-columns: 1fr; }
+  .toc { padding: 12px 16px 16px; }
+  .hide-m { display: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-class" viewBox="0 0 24 24"><path d="M14.5 17.5 4 7V4h3l10.5 10.5M13 19l6-6M16 16l4 4"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M5 5h14v10H10l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.5 1.9V12M12 14v.2"/></symbol>
+  <symbol id="i-abyss" viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V7z"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M4 21h16M14 12v.5"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4M12 8v1.5M12 15.5V17"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12.5H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8zM3 21l6-6"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+</svg>
+
+<div class="mock-bar" role="toolbar" aria-label="시안 설정">
+  <span>5차 시안 — 4차 기반 · 서체/색상 정돈 · 패치 정리 노트</span>
+  <button type="button" data-screen="home" aria-pressed="true">게임 채널</button>
+  <button type="button" data-screen="detail" aria-pressed="false">정리 노트</button>
+  <button type="button" id="theme" aria-pressed="false">다크 모드</button>
+</div>
+
+<header class="gh">
+  <div class="gh-in">
+    <a class="logo" href="#"><span class="logo-mark"><svg class="i"><use href="#i-plus"/></svg></span>오늘의 패치</a>
+    <nav class="games" aria-label="게임 전환">
+      <a href="#" aria-current="true"><img src="../../assets/aion2-logo.png" alt=""><span>아이온2</span></a>
+      <a href="#"><img src="../../assets/dokkaebi-world.png" alt=""><span>도깨비의 세계</span></a>
+      <a href="#"><img src="../../assets/temppal.png" alt=""><span>템빨</span></a>
+    </nav>
+    <div class="search" role="search">게임, 패치, 글 검색</div>
+    <span class="me" aria-label="내 계정">나</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="box" aria-label="아이온2 채널">
+    <div class="ch-top">
+      <img src="../../assets/aion2-logo.png" alt="">
+      <div>
+        <h1 class="ch-name">아이온2</h1>
+        <div class="ch-meta">
+          <span>팔로워 <b>12,340</b></span>
+          <span>오늘 글 <b>382</b></span>
+          <span class="coupon">THANKSFROMAION2 <button type="button">복사</button></span>
+        </div>
+      </div>
+      <button class="follow" type="button">팔로우 중</button>
+    </div>
+    <nav class="tabs" aria-label="게시판">
+      <a href="#" data-screen-link="home" aria-current="page">홈</a>
+      <a href="#" data-screen-link="detail">패치 정리</a>
+      <a href="#">정보·공략</a>
+      <a href="#">질문</a>
+      <a href="#">자유</a>
+      <a href="#">직업별</a>
+      <a href="#">개념글</a>
+      <a href="#">일정</a>
+    </nav>
+  </section>
+
+<!-- ===================== HOME ===================== -->
+<section class="screen" id="home">
+  <div class="grid">
+    <div class="col">
+
+      <article class="box">
+        <div class="note">
+          <div class="note-meta">
+            <span class="tag gold">중요 업데이트</span>
+            <span class="tag">AI 정리 · 원문 6개 파트 반영</span>
+            <span class="when">11월 25일 정기점검</span>
+          </div>
+          <h2>11/25 업데이트 정리</h2>
+          <p class="lead">어비스가 새로 매칭되고, 원정 일부를 혼자 돌 수 있게 됐어요. 비정상 거래를 막는 마이너스 키나도 시작됐어요.</p>
+
+          <ul class="keys">
+            <li><span class="k">어비스</span><span class="v">서버 리매칭 → 아티팩트 점령·회랑 <b>초기화</b>, 점령전·나흐마 <b>시간 변경</b></span></li>
+            <li><span class="k">던전</span><span class="v">원정 8곳·초월 1곳 <b>1인 모드</b> 추가, 후방 피해 증폭의 50%를 전방에 합산</span></li>
+            <li><span class="k">클래스</span><span class="v">살성 살 지속 <span class="num"><span class="was">5초 →</span> 7초 <span class="d up">+2초</span></span>, 강타 증가 <span class="num"><span class="was">3% →</span> 2% <span class="d down">−1%p</span></span><span class="mine-badge">내 직업</span></span></li>
+            <li><span class="k">경제</span><span class="v">마이너스 키나 도입 → 잔액이 음수면 거래소·교환소·서버 이전 <b>불가</b></span></li>
+            <li><span class="k">편의</span><span class="v">기본 큐브 <span class="num"><span class="was">40칸 →</span> 50칸 <span class="d up">+10</span></span>, 사망 화면 투명화</span></li>
+          </ul>
+
+          <div class="checks">
+            <div class="checks-h">지금 확인할 것</div>
+            <ul>
+              <li>내 서버의 점령전·나흐마 시간 확인<span class="when">시간 변경</span></li>
+              <li>앙코르 콜렉션 의상·외형 판매 종료<span class="when soon">12/16 · D-6</span></li>
+              <li>살성 강타 의존 세팅 점검<span class="when">내 직업</span></li>
+            </ul>
+          </div>
+
+          <div class="talk">
+            <span class="avatars" aria-hidden="true"><span class="av a1">별</span><span class="av a2">혼</span><span class="av a3">검</span><span class="av a4">키</span></span>
+            <span><b>후기 32</b> · 질문 8 · 공략 3</span>
+            <a class="go" href="#" data-goto="detail">정리 노트 보기<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </article>
+
+      <section class="box" aria-labelledby="board-h">
+        <div class="box-h"><h2 id="board-h">전체글</h2><span class="r">오늘 382개</span></div>
+        <div class="board-tools">
+          <button class="chip" type="button" aria-pressed="true">전체</button>
+          <button class="chip" type="button" aria-pressed="false">개념글</button>
+          <button class="chip" type="button" aria-pressed="false">11/25 패치</button>
+          <button class="chip" type="button" aria-pressed="false">내 직업</button>
+          <button class="write" type="button">글쓰기</button>
+        </div>
+        <ul class="list">
+          <li class="item official">
+            <span class="cat">공식</span>
+            <a class="t" href="#" data-goto="detail">[안내] 11/25(수) 업데이트 노트<span class="cm">[32]</span></a>
+            <span class="who">아이온2 공식</span><span class="time">11/25</span><span class="rec">310</span>
+            <div class="peek"><span class="tag accent">AI 정리</span>어비스 리매칭 · 1인 모드 · 마이너스 키나 · 큐브 40→50칸</div>
+          </li>
+          <li class="item official">
+            <span class="cat">공식</span>
+            <a class="t" href="#">[안내] 키나 회수(마이너스 키나) 조치 시행 안내<span class="cm">[12]</span></a>
+            <span class="who">아이온2 공식</span><span class="time">11/27</span><span class="rec">88</span>
+          </li>
+          <li class="item">
+            <span class="cat">공략</span>
+            <a class="t" href="#"><span class="best">개념글</span>11/25 패치 후 살성 딜 사이클 정리<span class="cm">[18]</span></a>
+            <span class="who">별빛살성 <span>살성</span></span><span class="time">2시간</span><span class="rec">124</span>
+          </li>
+          <li class="item">
+            <span class="cat">질문</span>
+            <a class="t" href="#">마이너스 키나 걸리면 뭐가 막히나요?<span class="cm">[31]</span></a>
+            <span class="who">키나부자 <span>치유성</span></span><span class="time">3시간</span><span class="rec">12</span>
+          </li>
+          <li class="item">
+            <span class="cat">정보</span>
+            <a class="t" href="#">1인 모드 드라웁니르 솔플 후기 (보상 비교표)<span class="cm">[25]</span></a>
+            <span class="who">혼자가편해 <span>검성</span></span><span class="time">5시간</span><span class="rec">87</span>
+          </li>
+          <li class="item">
+            <span class="cat">정보</span>
+            <a class="t" href="#">서버 그룹별 점령전 시간 한 장 정리<span class="cm">[6]</span></a>
+            <span class="who">어비스지기 <span>수호성</span></span><span class="time">7시간</span><span class="rec">39</span>
+          </li>
+          <li class="item">
+            <span class="cat">직업별</span>
+            <a class="t" href="#">검성 맹타 즉시 취소 체감 어떠세요<span class="cm">[14]</span></a>
+            <span class="who">검성은눈물 <span>검성</span></span><span class="time">8시간</span><span class="rec">22</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="col">
+      <section class="box" aria-labelledby="tool-h">
+        <div class="box-h"><h2 id="tool-h">바로가기</h2></div>
+        <div class="tools">
+          <a class="tool" href="#"><span class="ic"><svg class="i"><use href="#i-ticket"/></svg></span>쿠폰함<span class="n">1</span></a>
+          <a class="tool" href="#"><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span>일정</a>
+          <a class="tool" href="#"><span class="ic"><svg class="i"><use href="#i-check"/></svg></span>할 일<span class="n">3</span></a>
+          <a class="tool" href="#"><span class="ic"><svg class="i"><use href="#i-history"/></svg></span>패치 히스토리</a>
+          <a class="tool" href="#"><span class="ic"><svg class="i"><use href="#i-class"/></svg></span>직업별 변경</a>
+          <a class="tool" href="#"><span class="ic"><svg class="i"><use href="#i-ask"/></svg></span>공지에 질문</a>
+        </div>
+      </section>
+
+      <section class="box" aria-labelledby="hot-h">
+        <div class="box-h"><h2 id="hot-h">개념글</h2><a class="r" href="#">더보기</a></div>
+        <div class="seg" role="group" aria-label="기간">
+          <button class="chip" type="button" aria-pressed="true">실시간</button>
+          <button class="chip" type="button" aria-pressed="false">12시간</button>
+          <button class="chip" type="button" aria-pressed="false">하루</button>
+        </div>
+        <ol class="rank">
+          <li><div><div class="t">11/25 패치 후 살성 딜 사이클 정리</div><div class="s">추천 124 · 댓글 18</div></div></li>
+          <li><div><div class="t">1인 모드 드라웁니르 솔플 후기</div><div class="s">추천 87 · 댓글 25</div></div></li>
+          <li><div><div class="t">서버 그룹별 점령전 시간 한 장 정리</div><div class="s">추천 39 · 댓글 6</div></div></li>
+          <li><div><div class="t">마이너스 키나 회복 방법 총정리</div><div class="s">추천 33 · 댓글 11</div></div></li>
+        </ol>
+      </section>
+
+      <section class="box" aria-labelledby="dl-h">
+        <div class="box-h"><h2 id="dl-h">기간 안내</h2><span class="r">12월 10일 기준</span></div>
+        <ul class="dl">
+          <li><span class="dday soon">D-6</span>앙코르 콜렉션·외형 판매</li>
+          <li><span class="dday">종료</span>데바 패스 보상 수령 (12/9)</li>
+          <li><span class="dday">종료</span>블랙 프라이데이 상품 (12/2)</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== DETAIL: 정리 노트 ===================== -->
+<section class="screen" id="detail" hidden>
+  <div class="grid">
+    <div class="col">
+      <article class="box">
+        <div class="note" style="padding-bottom:4px">
+          <div class="crumb">아이온2 · 패치 정리</div>
+          <div class="note-meta">
+            <span class="tag gold">중요 업데이트</span>
+            <span class="when">11월 25일(수) 정기점검 적용</span>
+          </div>
+          <h1>11/25 업데이트 정리</h1>
+          <p class="lead">어비스가 새로 매칭되고, 원정 일부를 혼자 돌 수 있게 됐어요. 비정상 거래를 막는 마이너스 키나도 시작됐어요.</p>
+          <div class="coverage">
+            <svg class="i" style="color:var(--up)"><use href="#i-ok"/></svg>
+            <span>원문 <b>6개 파트</b>를 빠짐없이 <b>22개 항목</b>으로 정리했어요. 수치는 원문과 대조했어요.</span>
+            <a class="src" href="#">공식 원문</a>
+          </div>
+        </div>
+        <nav class="toc" aria-label="목차">
+          <a href="#s-abyss">어비스<b>2</b></a>
+          <a href="#s-dungeon">던전<b>3</b></a>
+          <a href="#s-class">클래스<b>3</b></a>
+          <a href="#s-econ">경제·거래<b>3</b></a>
+          <a href="#s-shop">상점<b>5</b></a>
+          <a href="#s-etc">편의·수정<b>6</b></a>
+        </nav>
+
+        <!-- 어비스 -->
+        <section class="sec" id="s-abyss">
+          <div class="sec-h"><span class="ic"><svg class="i"><use href="#i-abyss"/></svg></span><h3>어비스</h3><span class="tag chg">초기화 · 시간 변경</span><span class="react">후기 6</span></div>
+          <p class="sec-lead">서버 리매칭으로 아티팩트 점령 상태와 어비스 회랑이 초기화돼요. 점령전·나흐마 시간은 서버 그룹마다 달라요.</p>
+          <div class="sec-body">
+            <div class="finder">
+              <label for="srv">내 서버</label>
+              <select id="srv"></select>
+              <div class="out" id="srv-out"></div>
+            </div>
+            <div class="slots" id="slots"></div>
+            <p class="note-s">점령전은 수·토, 수호신장 나흐마는 금·일. 같은 그룹은 두 일정의 시각이 같아요. 원문 21개 그룹을 시간대별로 묶었어요. 그룹 17은 원문 정정(22:30 → 23:00)을 반영했어요.</p>
+          </div>
+        </section>
+
+        <!-- 던전 -->
+        <section class="sec" id="s-dungeon">
+          <div class="sec-h"><span class="ic"><svg class="i"><use href="#i-door"/></svg></span><h3>던전 · 1인 모드</h3><span class="tag accent">신규</span><span class="react">후기 8</span></div>
+          <p class="sec-lead">원정·초월 UI의 1인 모드 버튼으로 파티 모집 없이 바로 입장해요.</p>
+          <div class="sec-body">
+            <ul class="rows">
+              <li><span class="what">대상 원정 <small>드라웁니르, 우루구구 협곡, 불의 신전, 무의 요람, 푸른 숨의 섬, 타락한 데바의 성(보통·어려움), 잠식된 데우스 연구기지(보통·어려움), 광신의 우루구구 협곡(보통·어려움)</small></span><span class="how">8곳</span></li>
+              <li><span class="what">대상 초월 <small>가라앉은 생명의 신전</small></span><span class="how">1~4단계</span></li>
+              <li><span class="what">1인 모드 버프 <small>후방 피해 증폭 스탯의 50%를 전방 피해 증폭에 더해요</small></span><span class="how up">후방의 50% → 전방</span></li>
+            </ul>
+            <div class="split" style="margin-top:12px">
+              <div class="pane no"><div class="pane-h">1인 모드에서 안 되는 것</div><ul><li>파티 초대·파티 모집</li></ul></div>
+              <div class="pane"><div class="pane-h">알아둘 점</div><ul><li>재도전하면 1인 모드로 바로 다시 시작</li></ul></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 클래스 -->
+        <section class="sec" id="s-class">
+          <div class="sec-h"><span class="ic"><svg class="i"><use href="#i-class"/></svg></span><h3>클래스</h3><span class="tag chg">조정</span><span class="react">후기 14</span></div>
+          <p class="sec-lead">8개 클래스(검성·수호성·살성·권성·호법성·궁성·마도성·정령성)의 스킬 효과와 연출이 바뀌었어요. 수치가 바뀐 항목은 아래와 같아요.</p>
+          <div class="sec-body">
+            <table>
+              <thead><tr><th>클래스</th><th>항목</th><th class="r">변경</th></tr></thead>
+              <tbody>
+                <tr><td>살성<span class="sub" style="color:var(--accent)">내 직업</span></td><td>살 지속 시간</td><td class="r"><span class="num"><span class="was">5초 →</span> 7초 <span class="d up">+2초</span></span></td></tr>
+                <tr><td>살성<span class="sub" style="color:var(--accent)">내 직업</span></td><td>살 효과: 강타 증가</td><td class="r"><span class="num"><span class="was">3% →</span> 2% <span class="d down">−1%p</span></span></td></tr>
+                <tr><td>검성 · 살성 · 권성</td><td>파멸의 맹타 · 기습 · 지면 강타<span class="sub">입력하면 사용 중인 스킬을 취소하고 바로 시전</span></td><td class="r up">즉시 시전</td></tr>
+              </tbody>
+            </table>
+            <div class="vote-line">
+              <span>살성 변경, 체감은?</span>
+              <span class="vote"><button type="button">상향 52%</button><button type="button">하향 31%</button><button type="button">모르겠음 17%</button></span>
+              <a href="#">후기 14개 보기</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 경제 -->
+        <section class="sec" id="s-econ">
+          <div class="sec-h"><span class="ic"><svg class="i"><use href="#i-coin"/></svg></span><h3>경제 · 거래</h3><span class="tag down">제한 추가</span><span class="react">후기 5</span></div>
+          <p class="sec-lead">서버 이전 기간이 끝나 신뢰도별 거래소 정산 한도가 다시 적용돼요. 비정상 현금 거래를 막기 위해 마이너스 키나가 도입됐어요.</p>
+          <div class="sec-body">
+            <div class="split">
+              <div class="pane no"><div class="pane-h">마이너스 키나일 때 막히는 것</div><ul><li>거래소 구매 · 판매 등록 · 정산</li><li>교환소 판매 등록 · 정산</li><li>서버 이전</li></ul></div>
+              <div class="pane yes"><div class="pane-h">잔액을 회복하는 방법</div><ul><li>사냥</li><li>오드 에너지 큐브 사용</li><li>키나 상자 사용</li></ul><div style="font-size:12px;color:var(--faint);margin-top:4px">비각인 키나를 얻으면 회복돼요</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 상점 -->
+        <section class="sec" id="s-shop">
+          <div class="sec-h"><span class="ic"><svg class="i"><use href="#i-bag"/></svg></span><h3>상점</h3><span class="tag">상품 5종</span></div>
+          <p class="sec-lead">블랙 프라이데이 상품과 데바 패스는 끝났고, 앙코르 콜렉션만 판매 중이에요.</p>
+          <div class="sec-body">
+            <table>
+              <thead><tr><th>상품</th><th class="hide-m">가격 · 제한</th><th class="r">기간</th></tr></thead>
+              <tbody>
+                <tr><td>앙코르 콜렉션 의상 세트<span class="sub">무기 외형 · 펫 · 날개 외형 포함, 상품별 클래스 제한</span></td><td class="hide-m">49,000원<span class="sub">마일리지 4,900</span></td><td class="r"><span class="tag down">D-6</span><span class="sub">~12/16</span></td></tr>
+                <tr><td>데바 패스 검은 달의 축복 · 은총<span class="sub">Lv.10 이상, 보상 수령 ~12/9</span></td><td class="hide-m">각 2,000,000 키나<span class="sub">캐릭터당 1회</span></td><td class="r"><span class="tag">종료</span><span class="sub">~12/2</span></td></tr>
+                <tr><td>블프 패스 주화 패키지</td><td class="hide-m">25,000원<span class="sub">캐릭터당 1회</span></td><td class="r"><span class="tag">종료</span><span class="sub">~12/2</span></td></tr>
+                <tr><td>블프 콰이링 특급 멤버십</td><td class="hide-m">20,000원<span class="sub">계정당 1회</span></td><td class="r"><span class="tag">종료</span><span class="sub">~12/2</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 편의·수정 -->
+        <section class="sec" id="s-etc">
+          <div class="sec-h"><span class="ic"><svg class="i"><use href="#i-tool"/></svg></span><h3>편의 · 오류 수정</h3><span class="tag up">개선</span></div>
+          <div class="sec-body" style="margin-top:10px">
+            <ul class="rows">
+              <li><span class="what">기본 큐브 슬롯 <small>기존 캐릭터 포함</small></span><span class="how"><span class="num"><span class="was">40칸 →</span> 50칸 <span class="d up">+10</span></span></span></li>
+              <li><span class="what">사망 화면 <small>화면이 투명해지고, 부활 팝업을 원하는 위치로 옮길 수 있어요</small></span><span class="how up">개선</span></li>
+              <li><span class="what">필드 보스 보상 <small>조건을 채웠다면 텔레포트 중이어도 보상 대상</small></span><span class="how up">수정</span></li>
+              <li><span class="what">영지 입장 인원 <small>영지 주인은 인원 계산에서 빠져요</small></span><span class="how up">수정</span></li>
+              <li><span class="what">데바 인증 실패 패널티 <small>강제 변신과 킥이 적용돼요</small></span><span class="how down">강화</span></li>
+              <li><span class="what">Fromis_9 콜라보 종료 <small>관련 타이틀·의상 이름이 바뀌었어요</small></span><span class="how chg">변경</span></li>
+            </ul>
+          </div>
+        </section>
+      </article>
+    </div>
+
+    <aside class="col">
+      <section class="box" aria-labelledby="ev-h">
+        <div class="box-h"><h2 id="ev-h">원문 근거</h2><span class="r">선택한 항목</span></div>
+        <div class="ev">
+          <div><div class="ev-l">정리</div><p class="ev-q">기본 큐브 슬롯 40칸 → 50칸 (+10)</p></div>
+          <div><div class="ev-l">공식 원문 · 기타 개선사항</div><p class="ev-q">기본 제공 큐브 슬롯 수가 <mark>40칸에서 50칸으로</mark> 확장… 기존 캐릭터를 포함해 큐브 슬롯이 <mark>10칸 추가</mark> 확장됩니다.</p></div>
+          <div class="okbox"><svg class="i"><use href="#i-ok"/></svg><span>원문과 일치해요. 최종값과 증가량을 함께 적었어요.</span></div>
+          <div style="display:flex;gap:6px"><a class="btn" href="#">원문 위치로</a><button class="btn" type="button">정리 오류 제보</button></div>
+        </div>
+      </section>
+
+      <section class="box" aria-labelledby="re-h">
+        <div class="box-h"><h2 id="re-h">유저 반응</h2><span class="r">후기 32</span></div>
+        <div class="ev">
+          <div class="bar" aria-hidden="true"><i style="flex:58;background:var(--up)"></i><i style="flex:24;background:var(--down)"></i><i style="flex:18;background:var(--line)"></i></div>
+          <div class="legend"><span>긍정 58%</span><span>부정 24%</span><span>질문 18%</span></div>
+          <p style="margin:4px 0 0;color:var(--muted)">1인 모드는 반기는 분위기예요. 마이너스 키나는 "무엇이 막히는지" 묻는 질문이 가장 많아요.</p>
+        </div>
+      </section>
+
+      <section class="box" aria-labelledby="rel-h">
+        <div class="box-h"><h2 id="rel-h">이 패치 관련 글</h2></div>
+        <ol class="rank">
+          <li><div><div class="t">살성 딜 사이클 정리</div><div class="s">공략 · 추천 124</div></div></li>
+          <li><div><div class="t">서버 그룹별 점령전 시간 한 장 정리</div><div class="s">정보 · 추천 39</div></div></li>
+          <li><div><div class="t">마이너스 키나 걸리면 뭐가 막히나요?</div><div class="s">질문 · 댓글 31</div></div></li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<script>
+  // 원문 21개 그룹 → 3개 시간대 (그룹 17 정정 반영)
+  const slots = {
+    '오후 10:00': ['지켈/이스라펠', '카이시넬/이스할겐', '프레기온/브리트라', '나니아/메스람타에다', '카사카/크로메데', '코치룽/무닌', '포에타/젠카카'],
+    '오후 10:30': ['시엘/루미엘', '바이젤/에레슈키갈', '유스티엘/루드라', '히타니에/페르노스', '타하바타/오다르', '바카르마/바바룽', '이슈타르/네몬'],
+    '오후 11:00': ['네자칸/파프니르', '트리니엘/마르쿠탄', '아리엘/아스펠', '하달/울고른', '루터스/콰이링', '챈가룽/다미누', '티아마트/인드나흐'],
+  };
+  const sel = document.getElementById('srv');
+  const out = document.getElementById('srv-out');
+  const slotsEl = document.getElementById('slots');
+  const servers = [];
+  Object.entries(slots).forEach(([time, pairs]) => pairs.forEach((p) => p.split('/').forEach((s) => servers.push([s, time, p]))));
+  servers.sort((a, b) => a[0].localeCompare(b[0], 'ko'));
+  sel.innerHTML = servers.map(([s]) => `<option${s === '루드라' ? ' selected' : ''}>${s}</option>`).join('');
+  const render = () => {
+    const [s, time, pair] = servers.find((x) => x[0] === sel.value);
+    out.innerHTML = `<b>${s}</b> (${pair}) — 점령전 <b>수·토 ${time}</b>, 나흐마 <b>금·일 ${time}</b>`;
+    slotsEl.innerHTML = Object.entries(slots).map(([t, pairs]) => `<div class="slot${t === time ? ' on' : ''}"><div class="time">${t}</div><div class="srv">${pairs.join(', ')}</div></div>`).join('');
+  };
+  sel.addEventListener('change', render);
+  render();
+
+  const show = (id) => {
+    document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; });
+    document.querySelectorAll('[data-screen]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.screen === id)));
+    document.querySelectorAll('[data-screen-link]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.screenLink === id));
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll('[data-screen]').forEach((b) => b.addEventListener('click', () => show(b.dataset.screen)));
+  document.querySelectorAll('[data-screen-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.screenLink); }));
+  document.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.goto); }));
+  const themeBtn = document.getElementById('theme');
+  themeBtn.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  });
+  if (location.hash === '#detail') show('detail');
+</script>
+</body>
+</html>

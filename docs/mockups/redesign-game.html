@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 패치 — 게임 감성 개편 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root {
+  --abyss: #15122b;
+  --panel: #1e1a3b;
+  --panel-2: #2a2550;
+  --line: #352f63;
+  --ink: #ece8ff;
+  --muted: #a39dc8;
+  --faint: #6f6a99;
+  --buff: #4be39a;
+  --nerf: #ff5d73;
+  --shift: #ffcf5c;
+  --legendary: #f2b84b;
+  --epic: #b57cff;
+  --rare: #55a8ff;
+  --common: #8e8aa8;
+  --display: "Black Han Sans", "Pretendard Variable", sans-serif;
+  --body: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--abyss); }
+body {
+  margin: 0; color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6;
+  background:
+    radial-gradient(1200px 500px at 70% -10%, rgba(181,124,255,.16), transparent 60%),
+    radial-gradient(800px 400px at -10% 30%, rgba(85,168,255,.08), transparent 60%),
+    var(--abyss);
+  min-height: 100vh; font-variant-numeric: tabular-nums;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--legendary); outline-offset: 2px; }
+
+/* Mockup switcher (not part of product) */
+.mock-bar { position: sticky; top: 0; z-index: 20; display: flex; gap: 8px; align-items: center; padding: 8px 20px; background: #0f0d20; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.mock-bar button { white-space: nowrap; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); }
+.mock-bar button[aria-pressed="true"] { border-color: var(--legendary); color: var(--ink); }
+.mock-bar span { margin-right: auto; }
+
+/* Header */
+.top { display: flex; align-items: center; gap: 24px; width: min(1240px, calc(100% - 40px)); margin: 0 auto; height: 72px; }
+.logo { font-family: var(--display); font-size: 22px; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 28px; height: 28px; display: grid; place-items: center; background: var(--legendary); color: var(--abyss); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); font-size: 13px; }
+.switcher { display: flex; gap: 6px; }
+.switcher a { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 8px; border: 1px solid transparent; color: var(--muted); font-size: 13px; }
+.switcher a[aria-current] { border-color: var(--line); background: var(--panel); color: var(--ink); }
+.switcher img { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; }
+.nav { display: flex; gap: 22px; margin-left: auto; font-size: 14px; color: var(--muted); }
+.nav a[aria-current] { color: var(--ink); font-weight: 700; }
+.search { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--faint); font-size: 13px; min-width: 200px; }
+.search kbd { margin-left: auto; font-family: var(--body); font-size: 11px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; }
+
+.wrap { width: min(1240px, calc(100% - 40px)); margin: 0 auto; padding: 24px 0 80px; }
+.screen[hidden] { display: none; }
+
+/* Home hero */
+.week { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin: 12px 0 22px; }
+.week h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.01em; }
+.week p { margin: 0; color: var(--muted); font-size: 15px; }
+.week strong { color: var(--ink); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+
+/* Tooltip card — the signature element */
+.tip {
+  --r: var(--common);
+  position: relative; padding: 22px 24px 20px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--r) 14%, var(--panel)) 0, var(--panel) 120px);
+  border: 1px solid color-mix(in srgb, var(--r) 70%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 3px color-mix(in srgb, var(--r) 18%, transparent);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+}
+.tip.legendary { --r: var(--legendary); }
+.tip.epic { --r: var(--epic); }
+.tip.rare { --r: var(--rare); }
+.tip-head { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; }
+.tip-icon { width: 56px; height: 56px; border: 2px solid var(--r); border-radius: 6px; object-fit: cover; background: var(--abyss); }
+.tip-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--r); line-height: 1.3; }
+.tip-sub { color: var(--muted); font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; }
+.rarity { font-size: 12px; font-weight: 700; color: var(--r); text-align: right; white-space: nowrap; }
+.rarity .pips { display: block; letter-spacing: 3px; font-size: 13px; }
+.tip hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--r) 30%, transparent); margin: 16px 0; }
+.tldr { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.tldr li { padding-left: 16px; position: relative; }
+.tldr li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 6px; height: 6px; background: var(--r); transform: rotate(45deg); }
+.stats { display: grid; gap: 4px; margin: 0; }
+.stat { display: grid; grid-template-columns: 1fr auto; gap: 12px; font-size: 14px; padding: 2px 0; }
+.stat dt { color: var(--muted); }
+.stat dd { margin: 0; font-weight: 700; }
+.up { color: var(--buff); } .down { color: var(--nerf); } .chg { color: var(--shift); }
+.stat .from { color: var(--faint); font-weight: 500; text-decoration: line-through; margin-right: 6px; }
+.mine { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 11px; font-weight: 700; border-radius: 4px; background: rgba(242,184,75,.18); color: var(--legendary); vertical-align: 1px; }
+.tip-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: var(--muted); }
+.tally { display: flex; gap: 12px; font-weight: 700; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--r, var(--line)); background: transparent; font-weight: 700; font-size: 13px; }
+.btn.primary { background: var(--r); color: var(--abyss); }
+.tip-foot .btn:first-of-type { margin-left: auto; }
+.ai { font-size: 12px; color: var(--faint); }
+.ai b { color: var(--muted); font-weight: 600; }
+
+/* One orchestrated moment: legendary sheen on load */
+.tip.legendary::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,226,160,.22) 50%, transparent 65%);
+  transform: translateX(-100%); animation: sheen 1.6s .4s ease-out 1 forwards;
+}
+@keyframes sheen { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .tip.legendary::after { animation: none; display: none; } }
+
+.more { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.more .tip { padding: 16px 18px; }
+.more .tip-head { grid-template-columns: 40px 1fr; }
+.more .tip-icon { width: 40px; height: 40px; }
+.more .tip-title { font-size: 15px; }
+.more p { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.folded { margin-top: 16px; width: 100%; text-align: left; padding: 12px 16px; border: 1px dashed var(--line); border-radius: 8px; background: transparent; color: var(--faint); font-size: 14px; }
+.folded b { color: var(--muted); }
+
+/* Quest log */
+.quest { background: rgba(15,13,32,.7); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.quest h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: 20px; }
+.quest > p { margin: 0 0 14px; font-size: 13px; color: var(--faint); }
+.q { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.q input { appearance: none; width: 16px; height: 16px; margin: 3px 0 0; border: 1.5px solid var(--muted); transform: rotate(45deg) scale(.85); cursor: pointer; }
+.q input:checked { background: var(--buff); border-color: var(--buff); }
+.q input:checked + div { color: var(--faint); text-decoration: line-through; }
+.q small { display: block; color: var(--faint); font-size: 12px; }
+.dday { font-weight: 800; font-size: 13px; color: var(--muted); }
+.dday.hot { color: var(--nerf); }
+.code { font-family: var(--body); font-weight: 800; letter-spacing: .04em; color: var(--legendary); }
+.copy { padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.maint { margin-top: 16px; padding: 14px 16px; border-left: 3px solid var(--shift); background: rgba(255,207,92,.07); font-size: 14px; }
+.maint b { color: var(--shift); }
+
+/* Detail */
+.crumb { font-size: 13px; color: var(--faint); margin-bottom: 14px; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.panel { margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.panel-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.toggle { margin-left: auto; display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: var(--abyss); font-size: 13px; }
+.toggle button { padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
+.toggle button[aria-pressed="true"] { background: var(--panel-2); color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 600; color: var(--faint); font-size: 12px; padding: 10px 18px; }
+td { padding: 11px 18px; border-top: 1px solid var(--line); }
+td.num { text-align: right; white-space: nowrap; }
+td.before { color: var(--faint); }
+tr.is-mine td:first-child { box-shadow: inset 3px 0 0 var(--legendary); }
+.dir { font-weight: 800; }
+.parts { list-style: none; margin: 0; padding: 0; }
+.parts li { border-top: 1px solid var(--line); }
+.parts li:first-child { border-top: 0; }
+.parts button { width: 100%; display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 14px 18px; background: transparent; border: 0; text-align: left; font-size: 15px; font-weight: 700; }
+.parts .tally { font-size: 13px; }
+.parts .talk { font-size: 12px; color: var(--faint); font-weight: 500; }
+.sent { display: block; width: 100%; padding: 8px 18px 8px 34px; text-align: left; border: 0; background: transparent; font-size: 14px; color: var(--muted); position: relative; }
+.sent::before { content: ""; position: absolute; left: 20px; top: 1.05em; width: 5px; height: 5px; background: var(--faint); transform: rotate(45deg); }
+.sent:hover { color: var(--ink); }
+.sent[aria-pressed="true"] { color: var(--ink); background: rgba(255,93,115,.08); box-shadow: inset 3px 0 0 var(--nerf); }
+.open-body { padding-bottom: 10px; }
+
+.evidence { position: sticky; top: 64px; }
+.evidence .panel { margin-top: 0; }
+.ev-body { padding: 16px 18px; font-size: 14px; display: grid; gap: 14px; }
+.ev-label { font-size: 12px; color: var(--faint); margin-bottom: 4px; }
+.ev-quote { margin: 0; padding: 12px 14px; background: var(--abyss); border-radius: 6px; line-height: 1.7; }
+mark { background: rgba(75,227,154,.2); color: var(--ink); padding: 0 2px; border-radius: 2px; }
+mark.bad { background: rgba(255,93,115,.22); }
+.warn { padding: 12px 14px; border: 1px solid rgba(255,93,115,.5); border-radius: 6px; background: rgba(255,93,115,.07); }
+.warn b { color: var(--nerf); }
+.ev-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ev-actions .btn { --r: var(--line); }
+.react { padding: 16px 18px; font-size: 14px; }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0 6px; }
+.bar i:nth-child(1) { background: var(--buff); } .bar i:nth-child(2) { background: var(--nerf); } .bar i:nth-child(3) { background: var(--common); }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--faint); }
+
+@media (max-width: 980px) {
+  .grid, .detail { grid-template-columns: 1fr; }
+  .nav, .search { display: none; }
+  .evidence { position: static; }
+}
+@media (max-width: 560px) {
+  .switcher a span { display: none; }
+  .tip-head { grid-template-columns: 44px 1fr; }
+  .tip-icon { width: 44px; height: 44px; }
+  .rarity { grid-column: 1 / -1; text-align: left; }
+  .tip-foot .btn:first-of-type { margin-left: 0; }
+  th:nth-child(2), td:nth-child(2) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="mock-bar" role="toolbar" aria-label="시안 화면 전환">
+  <span>개편 시안 (게임 감성) — 실제 크롤링 데이터 기준</span>
+  <button type="button" data-screen="home" aria-pressed="true">홈 브리핑</button>
+  <button type="button" data-screen="detail" aria-pressed="false">패치 상세</button>
+</div>
+
+<header class="top">
+  <a class="logo" href="#"><span class="logo-mark" aria-hidden="true">+</span>오늘의 패치</a>
+  <nav class="switcher" aria-label="게임 전환">
+    <a href="#" aria-current="true"><img src="../../assets/aion2-logo.png" alt=""><span>아이온2</span></a>
+    <a href="#"><img src="../../assets/dokkaebi-world.png" alt=""><span>도깨비의 세계</span></a>
+  </nav>
+  <nav class="nav" aria-label="주요 메뉴">
+    <a href="#" aria-current="page">브리핑</a><a href="#">히스토리</a><a href="#">일정</a><a href="#">커뮤니티</a>
+  </nav>
+  <div class="search" role="search">패치·키워드 검색 <kbd>Ctrl K</kbd></div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ HOME ============ -->
+<section class="screen" id="home">
+  <div class="week">
+    <h1>이번 주 바뀐 것</h1>
+    <p>팔로우한 2개 게임에서 변경 <strong>14건</strong>, 내 직업(살성) 관련 <strong>2건</strong></p>
+  </div>
+
+  <div class="grid">
+    <div>
+      <article class="tip legendary" aria-label="아이온2 11월 25일 업데이트, 중요도 전설">
+        <div class="tip-head">
+          <img class="tip-icon" src="../../assets/aion2-logo.png" alt="아이온2">
+          <div>
+            <h2 class="tip-title">11/25(수) 업데이트 노트</h2>
+            <div class="tip-sub"><span>아이온2 업데이트</span><span>2026년 11월 25일</span></div>
+          </div>
+          <div class="rarity">전설급 변경<span class="pips" aria-hidden="true">◆◆◆◆</span></div>
+        </div>
+        <hr>
+        <ul class="tldr">
+          <li>어비스 서버 리매칭으로 아티팩트 점령 상태와 어비스 회랑이 초기화됐어요.</li>
+          <li>원정·초월 던전에 파티 없이 도전하는 1인 모드가 생겼어요.</li>
+          <li>마이너스 키나가 도입돼 잔액이 음수면 거래소·서버 이전이 막혀요.</li>
+        </ul>
+        <hr>
+        <dl class="stats">
+          <div class="stat"><dt>살성 · 살 지속 시간 <span class="mine">내 직업</span></dt><dd class="up"><span class="from">5초</span>7초 ▲</dd></div>
+          <div class="stat"><dt>살성 · 살 강타 증가 효과 <span class="mine">내 직업</span></dt><dd class="down"><span class="from">3%</span>2% ▼</dd></div>
+          <div class="stat"><dt>큐브 슬롯</dt><dd class="up">+10칸 ▲</dd></div>
+          <div class="stat"><dt>원정·초월 1인 모드</dt><dd class="chg">신규</dd></div>
+        </dl>
+        <div class="tip-foot">
+          <span class="tally"><span class="up">상향 4</span><span class="down">하향 1</span><span class="chg">신규 2</span></span>
+          <span class="ai">요약 <b>gemini-3.5-flash-lite</b></span>
+          <a class="btn primary" href="#" data-goto="detail">변경점 전부 보기</a>
+        </div>
+      </article>
+
+      <div class="more">
+        <article class="tip epic">
+          <div class="tip-head">
+            <img class="tip-icon" src="../../assets/dokkaebi-world.png" alt="도깨비의 세계">
+            <div><h3 class="tip-title">천요석 특별 수급 이벤트 사전 안내</h3><div class="tip-sub"><span>도깨비의 세계</span><span>11월 27일</span></div></div>
+          </div>
+          <p>12/2 점검 이후 천요석을 추가로 받을 수 있어요. 시작 전 미리 확인하세요.</p>
+        </article>
+        <article class="tip rare">
+          <div class="tip-head">
+            <img class="tip-icon" src="../../assets/aion2-logo.png" alt="아이온2">
+            <div><h3 class="tip-title">루드라 챌린지 사전안내</h3><div class="tip-sub"><span>아이온2 CM 아지트</span><span>11월 27일</span></div></div>
+          </div>
+          <p>새 챌린지 콘텐츠 일정과 참여 조건이 공개됐어요.</p>
+        </article>
+        <article class="tip rare">
+          <div class="tip-head">
+            <img class="tip-icon" src="../../assets/dokkaebi-world.png" alt="도깨비의 세계">
+            <div><h3 class="tip-title">명수 실장의 깜짝 선물</h3><div class="tip-sub"><span>도깨비의 세계 이벤트</span><span>11월 29일</span></div></div>
+          </div>
+          <p>12/2 정기 점검 전까지 접속하면 받을 수 있어요.</p>
+        </article>
+      </div>
+
+      <button class="folded" type="button"><b>중요도 낮은 공지 6건</b> 접혀 있어요 — 이용제한 안내 3건, 카드 무이자 할부, 라이브 방송, 계정 제재</button>
+    </div>
+
+    <aside>
+      <section class="quest" aria-labelledby="quest-h">
+        <h2 id="quest-h">할 일과 마감</h2>
+        <p>패치노트에서 뽑아낸 할 일이에요. 체크하면 다른 기기에도 저장돼요.</p>
+        <label class="q"><input type="checkbox"><div>쿠폰 등록 <span class="code">THANKSFROMAION2</span><small>아이온2 감사 쿠폰</small></div><button class="copy" type="button">복사</button></label>
+        <label class="q"><input type="checkbox"><div>살성 스킬 사이클 다시 점검<small>살 지속 7초, 강타 효과 2%로 변경</small></div><span class="dday">내 직업</span></label>
+        <label class="q"><input type="checkbox" checked><div>원정 1인 모드 시도<small>드라웁니르 외 8곳</small></div><span class="dday">신규</span></label>
+        <label class="q"><input type="checkbox"><div>앙코르 콜렉션 외형 판매<small>12월 16일 종료</small></div><span class="dday hot">D-6</span></label>
+        <label class="q"><input type="checkbox"><div>도깨비 깜짝 선물 수령<small>12/2 정기 점검 전까지</small></div><span class="dday">종료</span></label>
+      </section>
+      <div class="maint"><b>점검 예정</b> 아이온2 정기점검이 예고됐어요. 시간과 보상은 공지에서 확인하세요.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ DETAIL ============ -->
+<section class="screen" id="detail" hidden>
+  <div class="crumb">아이온2 / 업데이트 / 11/25(수) 업데이트 노트</div>
+  <div class="detail">
+    <div>
+      <article class="tip legendary">
+        <div class="tip-head">
+          <img class="tip-icon" src="../../assets/aion2-logo.png" alt="아이온2">
+          <div>
+            <h1 class="tip-title">11/25(수) 업데이트 노트</h1>
+            <div class="tip-sub"><span>2026년 11월 25일 게시</span><span>파트 6개</span><span>읽는 데 30초</span></div>
+          </div>
+          <div class="rarity">전설급 변경<span class="pips" aria-hidden="true">◆◆◆◆</span></div>
+        </div>
+        <hr>
+        <ul class="tldr">
+          <li>어비스 서버 리매칭으로 아티팩트 점령 상태와 어비스 회랑이 초기화됐어요.</li>
+          <li>원정·초월 던전에 파티 없이 도전하는 1인 모드가 생겼어요.</li>
+          <li>마이너스 키나가 도입돼 잔액이 음수면 거래소·서버 이전이 막혀요.</li>
+        </ul>
+        <div class="tip-foot">
+          <span class="tally"><span class="up">상향 4</span><span class="down">하향 1</span><span class="chg">신규 2</span></span>
+          <span class="ai">요약 <b>gemini-3.5-flash-lite</b>, 12월 1일 생성</span>
+          <a class="btn" href="#">공식 원문 열기</a>
+          <button class="btn" type="button">공유 카드 만들기</button>
+        </div>
+      </article>
+
+      <section class="panel" aria-labelledby="stat-h">
+        <div class="panel-head">
+          <h2 id="stat-h">수치 변경</h2>
+          <div class="toggle" role="group" aria-label="필터">
+            <button type="button" aria-pressed="false">전체</button>
+            <button type="button" aria-pressed="true">내 직업 먼저</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>대상</th><th>항목</th><th class="num">이전</th><th class="num">이후</th><th class="num">변화</th></tr></thead>
+          <tbody>
+            <tr class="is-mine"><td>살성</td><td>살 지속 시간</td><td class="num before">5초</td><td class="num">7초</td><td class="num dir up">▲ 상향</td></tr>
+            <tr class="is-mine"><td>살성</td><td>살 강타 증가</td><td class="num before">3%</td><td class="num">2%</td><td class="num dir down">▼ 하향</td></tr>
+            <tr><td>검성·살성·권성</td><td>스킬 입력 시 기존 스킬 즉시 취소</td><td class="num before">없음</td><td class="num">적용</td><td class="num dir up">▲ 편의</td></tr>
+            <tr><td>공통</td><td>큐브 슬롯</td><td class="num before">기존</td><td class="num">+10칸</td><td class="num dir up">▲ 상향</td></tr>
+            <tr><td>영지</td><td>입장 인원에 영지 주인 포함</td><td class="num before">포함</td><td class="num">제외</td><td class="num dir up">▲ 편의</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-labelledby="parts-h">
+        <div class="panel-head"><h2 id="parts-h">파트별 변경점</h2><span class="ai">요약 문장을 누르면 원문 근거가 오른쪽에 열려요</span></div>
+        <ul class="parts">
+          <li><button type="button" aria-expanded="false">클래스 변경사항<span class="tally"><span class="up">+2</span><span class="down">−1</span></span><span class="talk">유저 후기 3</span></button></li>
+          <li>
+            <button type="button" aria-expanded="true">기타 개선사항 및 오류 수정<span class="tally"><span class="up">+3</span></span><span class="talk">유저 후기 1</span></button>
+            <div class="open-body">
+              <button class="sent" type="button" aria-pressed="false">영지 입장 인원 계산에서 영지 주인이 빠져요.</button>
+              <button class="sent" type="button" aria-pressed="false">텔레포트 중이어도 필드 보스 보상 조건을 채웠다면 보상을 받아요.</button>
+              <button class="sent" type="button" aria-pressed="true">큐브 기본 슬롯이 50칸으로 확장돼요.</button>
+            </div>
+          </li>
+          <li><button type="button" aria-expanded="false">1인 모드<span class="tally"><span class="chg">신규</span></span><span class="talk">유저 후기 8</span></button></li>
+          <li><button type="button" aria-expanded="false">어비스<span class="tally"><span class="chg">일정 21개 그룹</span></span><span class="talk">유저 후기 2</span></button></li>
+          <li><button type="button" aria-expanded="false">사망 UI · 서버이전 · 마이너스 키나<span class="tally"><span class="chg">변경</span></span><span class="talk">유저 후기 5</span></button></li>
+          <li><button type="button" aria-expanded="false">프로모션<span class="tally"><span class="chg">판매 5종</span></span><span class="talk"></span></button></li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="evidence">
+      <section class="panel" aria-labelledby="ev-h">
+        <div class="panel-head"><h2 id="ev-h">원문 근거</h2></div>
+        <div class="ev-body">
+          <div>
+            <div class="ev-label">AI 요약</div>
+            <p class="ev-quote">큐브 기본 슬롯이 <mark class="bad">50칸으로</mark> 확장돼요.</p>
+          </div>
+          <div>
+            <div class="ev-label">공식 원문 (기타 개선사항)</div>
+            <p class="ev-quote">기존 캐릭터를 포함해 큐브 슬롯이 <mark>10칸 추가</mark> 확장됩니다.</p>
+          </div>
+          <div class="warn"><b>요약과 원문 수치가 달라요.</b> 원문은 10칸 추가 확장입니다. 이 문장은 검수 대기열로 보냈어요.</div>
+          <div class="ev-actions">
+            <a class="btn" href="#">원문 위치로 이동</a>
+            <button class="btn" type="button">오류 제보</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="re-h">
+        <div class="panel-head"><h2 id="re-h">유저 체감</h2><span class="ai">후기 19건 요약</span></div>
+        <div class="react">
+          살성 유저 다수가 "살 지속 시간은 반갑지만 강타 효과 하향으로 딜 사이클이 바뀐다"고 평가해요.
+          <div class="bar" aria-hidden="true"><i style="width:52%"></i><i style="width:31%"></i><i style="width:17%"></i></div>
+          <div class="legend"><span>체감 상향 52%</span><span>체감 하향 31%</span><span>질문 17%</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<script>
+  const show = (id) => {
+    document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; });
+    document.querySelectorAll('.mock-bar button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.screen === id)));
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll('.mock-bar button').forEach((b) => b.addEventListener('click', () => show(b.dataset.screen)));
+  document.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.goto); }));
+  if (location.hash === '#detail') show('detail');
+</script>
+</body>
+</html>
