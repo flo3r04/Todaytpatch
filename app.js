@@ -109,7 +109,7 @@ function applyTheme(theme) {
   const safeTheme = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = safeTheme;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = safeTheme === "dark" ? "#0d1420" : "#f7f8f7";
+  if (themeColor) themeColor.content = safeTheme === "dark" ? "#15181c" : "#f4f5f6";
 }
 
 applyTheme(readStorage("todaypatch.theme", "light"));
@@ -566,11 +566,10 @@ function renderHeader() {
     <header class="site-header ${inGame ? "in-portal" : ""}">
       <div class="header-inner">
         <a class="brand" href="#/" aria-label="오늘의 패치 메인으로 이동">
-          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-mark tp-logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           <span>오늘의 패치</span>
         </a>
-        ${inGame ? `<a class="header-game" href="${escapeHTML(portalGame.route)}"><span class="header-divider" aria-hidden="true"></span><img class="header-game-icon" src="${escapeHTML(portalGame.icon)}" alt="" /><span>${escapeHTML(portalGame.displayTitle || portalGame.name)}</span></a>
-          <button class="mobile-menu-button" data-action="mobile-menu" aria-label="게임 메뉴 열기" aria-controls="portal-sidebar" aria-expanded="false">☰</button>` : ""}
+        ${typeof renderGameMenu === "function" ? renderGameMenu(portalGame) : ""}
         <div class="header-controls ${inGame ? "in-game" : ""}">
           <button class="theme-toggle" type="button" data-action="toggle-theme" aria-label="${themeLabel}로 전환" title="${themeLabel}로 전환">${themeIcon}<span>${themeLabel}</span></button>
           ${renderNotificationControl()}
@@ -972,14 +971,14 @@ function renderHomeDeadlinesPanel(allowedGameIds, showGameName = false) {
       <span class="home-coupon-label">쿠폰</span>
       <code>${escapeHTML(coupon.code)}</code>
       <button type="button" class="coupon-copy-button" data-action="copy-coupon" data-code="${escapeHTML(coupon.code)}">복사</button>
-      <a class="home-coupon-link" href="#/aion2/news/${encodeURIComponent(coupon.newsId)}">안내 ↗</a>
+      <a class="home-coupon-link" href="${escapeHTML(coupon.href)}">안내 ↗</a>
     </div>`).join("");
   const deadlineHtml = deadlines.length
     ? `<div class="home-deadline-list">${deadlines.map((event) => {
         const dday = event.daysUntil === 0 ? "D-Day" : `D-${event.daysUntil}`;
         const urgentClass = event.daysUntil <= 3 ? " urgent" : "";
         const prefix = showGameName ? `${event.gameName} · ` : "";
-        return `<a class="home-deadline-row" href="#/aion2/news/${encodeURIComponent(event.newsId)}">
+        return `<a class="home-deadline-row" href="${escapeHTML(newsHrefById(event.newsId, event.gameId))}">
           <span class="home-dday-badge${urgentClass}">${dday}</span>
           <span class="home-deadline-copy">
             <strong>${escapeHTML(event.title)}</strong>
@@ -1153,65 +1152,7 @@ function renderPortalWatchSummary(targetGameId, latestUpdate) {
 }
 
 function renderGameHome() {
-  const latestUpdate = newsItems.find((entry) => isAionNewsItem(entry) && entry.sourceKey === "update") || newsItems.find(isAionNewsItem);
-  const summaryLines = latestUpdate ? splitSentences(latestUpdate.summary || latestUpdate.excerpt).slice(0, 3) : [];
-  const updateSections = Array.isArray(latestUpdate?.sections) ? latestUpdate.sections : [];
-  const coupons = homeActiveCoupons(["aion2"]);
-  const deadlines = homeUpcomingDeadlines(["aion2"]);
-  const hotPosts = window.todaypatchCommunity?.getPopularPosts?.({ gameIds: ["aion2"], limit: 4 }) || [];
-  const typeLabel = { free: "자유", info: "정보", guide: "공략", question: "질문", discussion: "토론" };
-  const maintenanceHtml = renderMaintenanceBanner("aion2");
-
-  return `
-    <main class="game-page portal-main-page listing-page">
-      ${renderFeedIntro("아이온2 전체 소식")}
-      ${maintenanceHtml}
-      <section class="portal-hero-grid" aria-label="아이온2 핵심 요약 및 커뮤니티 하이라이트">
-        <article class="portal-card portal-patch-card">
-          <div class="portal-card-head">
-            <div><h2>최신 패치 브리핑</h2></div>
-            <span class="portal-card-meta">${escapeHTML(latestUpdate?.date || "")}</span>
-          </div>
-          ${latestUpdate ? `
-            <a class="portal-patch-title" href="#/aion2/news/${encodeURIComponent(latestUpdate.id)}" data-action="record-article-view" data-id="${escapeHTML(latestUpdate.id)}">${escapeHTML(latestUpdate.title)}</a>
-            <ul class="patch-brief-bullets">${summaryLines.map((line) => `<li>${escapeHTML(line)}</li>`).join("")}</ul>
-            ${renderPortalWatchSummary("aion2", latestUpdate)}
-            ${updateSections.length ? `<div class="portal-section-chips">${updateSections.slice(0, 6).map((section, idx) => `<a href="#/aion2/news/${encodeURIComponent(latestUpdate.id)}?section=${idx}">${escapeHTML(section.heading)}</a>`).join("")}</div>` : ""}
-            <div class="patch-brief-footer">
-              <a href="#/aion2/news/${encodeURIComponent(latestUpdate.id)}">상세 AI 분석 보기 →</a>
-              <a class="patch-brief-tasks-link" href="#/aion2/history">패치 히스토리 →</a>
-              <a class="patch-brief-tasks-link" href="#/aion2/tasks">패치 후 할 일 →</a>
-            </div>
-          ` : `<p class="portal-empty-copy">수집된 업데이트 노트가 없습니다.</p>`}
-        </article>
-        <div class="portal-hero-right">
-          <article class="portal-card portal-hot-card">
-            <div class="portal-card-head">
-              <div><h2>실시간 인기 게시글</h2></div>
-              <a href="#/community?gameId=aion2&sort=popular">전체 →</a>
-            </div>
-            ${hotPosts.length ? `<div class="portal-mini-list">${hotPosts.map((post) => `<a class="portal-mini-row" href="#/community/post/${encodeURIComponent(post.id)}"><span class="community-type-badge type-${escapeHTML(post.type)}">${escapeHTML(typeLabel[post.type] || "글")}</span><strong>${escapeHTML(post.title)}</strong><small>♡ ${post.likesCount || 0} · 💬 ${post.commentCount || 0}</small></a>`).join("")}</div>` : `<div class="portal-mini-empty"><p>아직 등록된 커뮤니티 인기글이 없습니다.</p><a class="secondary-button" href="#/community/new?gameId=aion2">첫 글 작성하기 →</a></div>`}
-          </article>
-          ${(coupons.length || deadlines.length) ? `
-            <article class="portal-card portal-coupon-card">
-              <div class="portal-card-head">
-                <div><h2>쿠폰 · 마감 일정</h2></div>
-                <a href="#/dashboard">캘린더 →</a>
-              </div>
-              ${coupons.map((coupon) => {
-                const used = isCouponUsed(coupon.code);
-                return `<div class="home-coupon-strip ${used ? "is-used" : ""}"><span class="home-coupon-label">쿠폰</span><code>${escapeHTML(coupon.code)}</code><button type="button" class="coupon-copy-button" data-action="copy-coupon" data-code="${escapeHTML(coupon.code)}">복사</button><button type="button" class="coupon-used-button ${used ? "active" : ""}" data-action="toggle-coupon-used" data-code="${escapeHTML(coupon.code)}" aria-pressed="${used}">${used ? "사용 ✓" : "체크"}</button><a class="home-coupon-link" href="#/aion2/news/${encodeURIComponent(coupon.newsId)}">안내 ↗</a></div>`;
-              }).join("")}
-              ${deadlines.length ? `<div class="portal-deadline-chips">${deadlines.slice(0, 3).map((ev) => `<a class="bento-deadline-chip" href="#/aion2/news/${encodeURIComponent(ev.newsId)}"><span class="home-dday-badge${ev.daysUntil <= 3 ? " urgent" : ""}">${ev.daysUntil === 0 ? "D-Day" : `D-${ev.daysUntil}`}</span><span>${escapeHTML(ev.title)}</span></a>`).join("")}</div>` : ""}
-            </article>` : ""}
-        </div>
-      </section>
-      <section class="content-section feed-section">
-        ${renderFilterBar("news")}
-        <div class="news-list" id="news-list"></div>
-        <div class="empty-state" id="empty-state" hidden><span aria-hidden="true">⌕</span><strong>게시물이 없어요.</strong><p>다른 단어를 입력하거나 다음 크롤링 후 다시 확인해 주세요.</p></div>
-      </section>
-    </main>`;
+  return renderChannelHome("aion2");
 }
 
 function renderCatalogGamePage() {
@@ -1248,6 +1189,7 @@ function renderCatalogGamePage() {
 }
 
 function renderDokkaebiPage() {
+  if (!routeParts()[2] || routeParts()[2] === "news") return renderChannelHome("dokkaebi-world");
   const item = gameCatalog.find((entry) => entry.id === "dokkaebi-world");
   const seg = routeParts()[2] || "";
   const category = state.dokkaebiFilter;
@@ -1348,6 +1290,7 @@ function categoryClass(category) {
 }
 
 function renderNewsCard(item) {
+  if (typeof renderBoardRow === "function") return renderBoardRow(item);
   const bookmarked = isSaved(item.id);
   const read = isRead(item.id);
   const excerpt = item.excerpt || splitSentences(item.summary)[0] || "";
@@ -2333,6 +2276,8 @@ function renderDetail(id, targetGameId = "aion2") {
   if (!item || (!isDokkaebi && ((item.sourceKey === "cm-story" || item.category === "CM 이야기" || item.category === "CM 아지트") && !isAionCmStory(item)))) {
     return `<main class="page-width not-found"><h1>정보를 찾을 수 없어요.</h1><a class="primary-button" href="${fallbackHref}">${fallbackName} 정보로 돌아가기</a></main>`;
   }
+  if (state.detailItemId !== item.id) { state.detailItemId = item.id; state.detailTab = "sections"; }
+  if (typeof renderPatchNoteDetail === "function") return renderPatchNoteDetail(item, targetGameId);
   const sectionQuery = new URLSearchParams(currentRoute().split("?")[1] || "").get("section");
   const targetSectionIndex = sectionQuery && /^\d+$/.test(sectionQuery) ? Number(sectionQuery) : -1;
   if (state.detailItemId !== item.id) {
@@ -2804,7 +2749,7 @@ function visibleNews() {
   if (kind === "notices") items = items.filter((item) => item.sourceKey === "notice");
   if (kind === "updates") items = items.filter((item) => item.sourceKey === "update");
   if (kind === "cm-stories") items = items.filter(isAionCmStory);
-  if (kind === "news" && state.filter !== "전체") items = items.filter((item) => displayNewsCategory(item) === state.filter);
+  if ((kind === "news" || kind === "game-home") && state.filter !== "전체") items = items.filter((item) => displayNewsCategory(item) === state.filter);
   const query = state.query.trim().toLocaleLowerCase("ko-KR");
   if (query) items = items.filter((item) => `${item.title} ${item.excerpt} ${item.summary || ""} ${item.analysis || ""} ${(item.keyPoints || []).join(" ")} ${displayNewsCategory(item)} ${displayNewsSource(item)} ${item.meta}`.toLocaleLowerCase("ko-KR").includes(query));
   return items;
@@ -2886,7 +2831,7 @@ function render() {
   else page = renderHome();
   const portalGame = activePortalGame(kind);
   const bodyContent = portalGame
-    ? `<div class="portal-shell">${renderGamePortalSidebar(portalGame, kind)}<div class="portal-content">${page}</div></div>`
+    ? `<div class="tp-shell">${renderChannelHeader(portalGame, kind)}<div class="portal-content">${page}</div></div>`
     : page;
   const chatbot = renderChatbot();
   app.innerHTML = `${renderHeader()}${bodyContent}${renderFooter()}${renderModal()}${chatbot}`;

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 패치 — 4차 시안 (정보성 커뮤니티)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root {
+  --page: #f3f4f8;
+  --surface: #ffffff;
+  --surface-2: #f7f8fb;
+  --ink: #1b1e2b;
+  --muted: #4f566b;
+  --faint: #7a8197;
+  --line: #e4e6ee;
+  --brand: #5b45e0;
+  --brand-soft: #efecff;
+  --buff: #0f8f5a;
+  --nerf: #d42f48;
+  --shift: #b06d00;
+  --legendary: #c98a12;
+  --epic: #8a4dff;
+  --rare: #2f7fe0;
+  --shadow: 0 1px 2px rgba(27,30,43,.05);
+}
+[data-theme="dark"] {
+  --page: #14161f;
+  --surface: #1d2030;
+  --surface-2: #23273a;
+  --ink: #eef0f7;
+  --muted: #c0c5d8;
+  --faint: #959bb3;
+  --line: #31364c;
+  --brand: #a596ff;
+  --brand-soft: #2b2a4a;
+  --buff: #4fd99a;
+  --nerf: #ff6b80;
+  --shift: #ffc155;
+  --legendary: #f2b84b;
+  --epic: #b98cff;
+  --rare: #6cb2ff;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; font-size: 15px; line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
+
+.mock-bar { position: sticky; top: 0; z-index: 30; display: flex; gap: 8px; align-items: center; padding: 8px 20px; background: #12131c; color: #b9bdd0; font-size: 13px; }
+.mock-bar span { margin-right: auto; }
+.mock-bar button { white-space: nowrap; padding: 4px 12px; border: 1px solid #3a3e55; border-radius: 999px; background: transparent; color: #b9bdd0; }
+.mock-bar button[aria-pressed="true"] { border-color: #a596ff; color: #fff; }
+
+/* Global header */
+.gh { background: var(--surface); border-bottom: 1px solid var(--line); }
+.gh-in { display: flex; align-items: center; gap: 20px; width: min(1200px, calc(100% - 32px)); margin: 0 auto; height: 58px; }
+.logo { font-weight: 800; font-size: 18px; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.logo-mark { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--brand); color: #fff; font-weight: 800; }
+.games { display: flex; gap: 4px; }
+.games a { display: flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.games a[aria-current] { background: var(--brand-soft); color: var(--brand); }
+.games img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.search { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--faint); font-size: 14px; width: 260px; }
+.me { width: 32px; height: 32px; border-radius: 50%; background: #ffd5a8; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #7a3d00; flex: 0 0 auto; }
+
+.wrap { width: min(1200px, calc(100% - 32px)); margin: 0 auto; padding: 18px 0 80px; }
+.screen[hidden] { display: none; }
+
+/* Channel header (arca/inven) */
+.ch { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.ch-top { display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: center; padding: 18px 20px; }
+.ch-top img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; }
+.ch-name { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+.ch-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.ch-meta b { color: var(--ink); }
+.coupon { display: inline-flex; align-items: center; gap: 8px; padding: 2px 4px 2px 10px; border: 1px dashed color-mix(in srgb, var(--brand) 50%, transparent); border-radius: 8px; background: var(--brand-soft); color: var(--brand); font-weight: 800; font-size: 13px; }
+.coupon button { padding: 2px 8px; border: 0; border-radius: 6px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 700; }
+.follow { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.follow.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tabs { display: flex; gap: 2px; padding: 0 12px; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs a { padding: 12px 10px; font-size: 15px; font-weight: 600; color: var(--muted); white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; }
+.tabs a[aria-current] { color: var(--ink); font-weight: 800; box-shadow: inset 0 -2px 0 var(--brand); }
+.tabs a .ai { margin-left: 4px; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: var(--brand); color: #fff; vertical-align: 1px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; margin-top: 18px; }
+.grid > * { min-width: 0; }
+.col > * + * { margin-top: 16px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.box-h { display: flex; align-items: center; gap: 10px; padding: 14px 18px; }
+.box-h h2 { margin: 0; font-size: 16px; font-weight: 800; }
+.box-h .r { margin-left: auto; font-size: 14px; color: var(--faint); font-weight: 600; }
+
+/* Patch summary card (2차 유지) */
+.patch { --r: var(--legendary); position: relative; padding: 18px 20px 0; overflow: hidden; }
+.patch::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--r); }
+.p-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.label { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+.label.ai { background: var(--brand); color: #fff; }
+.label.grade { color: var(--r); background: color-mix(in srgb, var(--r) 14%, transparent); }
+.label.trust { color: var(--buff); background: color-mix(in srgb, var(--buff) 12%, transparent); }
+.p-date { font-size: 13px; color: var(--faint); margin-left: auto; }
+.p-title { margin: 10px 0 8px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; }
+.tldr { margin: 0; padding-left: 20px; }
+.tldr li + li { margin-top: 3px; }
+.counts { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+.count { padding: 4px 10px; border-radius: 6px; background: var(--surface-2); font-size: 13px; font-weight: 600; color: var(--muted); }
+.count b { margin-left: 4px; color: var(--ink); }
+.stats { margin: 12px 0 0; display: grid; gap: 2px; }
+.stat { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+.stat dt { color: var(--muted); }
+.stat dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.from { color: var(--faint); font-weight: 500; margin-right: 4px; }
+.up { color: var(--buff); } .down { color: var(--nerf); } .chg { color: var(--shift); }
+.mine { margin-left: 6px; padding: 0 6px; font-size: 12px; font-weight: 700; border-radius: 4px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
+.talk { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px -20px 0; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--surface-2); font-size: 14px; color: var(--muted); }
+.avatars { display: flex; }
+.av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; border: 2px solid var(--surface-2); flex: 0 0 auto; }
+.avatars .av + .av { margin-left: -7px; }
+.a1 { background: #e8784a; } .a2 { background: #3f9b7a; } .a3 { background: #5b6fe0; } .a4 { background: #c25aa8; } .a5 { background: #d0a13a; }
+.talk b { color: var(--ink); }
+.talk .go { margin-left: auto; padding: 7px 14px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 700; }
+
+/* Board list (arca/ruliweb) */
+.board-tools { display: flex; align-items: center; gap: 6px; padding: 0 18px 10px; flex-wrap: wrap; }
+.chip { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--muted); }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.board-tools .write { margin-left: auto; padding: 6px 14px; border-radius: 8px; border: 0; background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; }
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.item { display: grid; grid-template-columns: 64px minmax(0, 1fr) 120px 52px 44px; gap: 10px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.item:last-child { border-bottom: 0; }
+.item .cat { font-size: 13px; color: var(--faint); font-weight: 600; }
+.item .t { font-size: 15px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .t .cm { color: var(--brand); font-weight: 700; margin-left: 4px; font-size: 13px; }
+.item .t .best { color: var(--nerf); font-weight: 800; font-size: 12px; margin-right: 4px; }
+.item .who { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .who span { color: var(--faint); }
+.item .time, .item .rec { font-size: 13px; color: var(--faint); text-align: right; }
+.item .rec { color: var(--nerf); font-weight: 700; }
+.item.official { background: color-mix(in srgb, var(--brand) 4%, var(--surface)); }
+.item.official .cat { color: var(--brand); font-weight: 800; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.peek { grid-column: 2 / -1; margin: 6px 0 2px; padding: 10px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.peek b { color: var(--ink); }
+.peek .label { margin-right: 6px; }
+
+/* Right rail */
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 14px 14px; }
+.tool { display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border-radius: 10px; background: var(--surface-2); font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
+.tool i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-style: normal; font-size: 17px; background: var(--surface); box-shadow: var(--shadow); }
+.tool .n { font-size: 11px; color: var(--nerf); font-weight: 800; }
+.seg { display: flex; gap: 4px; padding: 0 18px 8px; }
+.hot { list-style: none; margin: 0; padding: 0 18px 10px; counter-reset: h; }
+.hot li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.hot li:first-child { border-top: 0; }
+.hot li::before { counter-increment: h; content: counter(h); font-weight: 800; color: var(--brand); text-align: center; }
+.hot .t { font-weight: 600; line-height: 1.4; }
+.hot .s { font-size: 12px; color: var(--faint); }
+.dl { list-style: none; margin: 0; padding: 0 18px 12px; }
+.dl li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.dl li:first-child { border-top: 0; }
+.dday { min-width: 42px; padding: 2px 0; border-radius: 6px; text-align: center; font-size: 12px; font-weight: 800; background: var(--surface-2); color: var(--muted); }
+.dday.hot { background: color-mix(in srgb, var(--nerf) 12%, transparent); color: var(--nerf); }
+
+/* Detail (OP.GG style entries) */
+.crumb { font-size: 14px; color: var(--faint); margin: 2px 0 12px; }
+.ctabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 14px 18px; border-top: 1px solid var(--line); }
+.ctabs button { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 700; color: var(--muted); }
+.ctabs button b { margin-left: 6px; color: var(--brand); }
+.ctabs button[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+.entry { padding: 18px 20px; border-top: 1px solid var(--line); }
+.e-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.e-head .name { font-size: 17px; font-weight: 800; }
+.e-head .label.up { background: color-mix(in srgb, var(--buff) 14%, transparent); color: var(--buff); }
+.e-head .label.down { background: color-mix(in srgb, var(--nerf) 13%, transparent); color: var(--nerf); }
+.e-head .label.mix { background: color-mix(in srgb, var(--shift) 15%, transparent); color: var(--shift); }
+.e-head .label.new { background: var(--brand-soft); color: var(--brand); }
+.e-head .trust-t { margin-left: auto; font-size: 13px; color: var(--faint); }
+.e-one { margin: 8px 0 10px; font-weight: 600; }
+.lines { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--surface-2); list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.lines li { display: flex; gap: 8px; flex-wrap: wrap; }
+.lines .k { color: var(--muted); }
+.lines .v { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.lines li[aria-current] { color: var(--nerf); }
+.tips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.tip { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; }
+.tip b { display: block; font-size: 13px; color: var(--brand); margin-bottom: 2px; }
+.tip.warn b { color: var(--shift); }
+.e-talk { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.e-talk .best-c { flex: 1 1 260px; min-width: 0; display: flex; gap: 8px; align-items: center; }
+.e-talk .best-c span.q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vote { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.vote button { padding: 5px 10px; border: 0; background: var(--surface); font-size: 13px; font-weight: 700; }
+.vote button + button { border-left: 1px solid var(--line); }
+.ev { padding: 0 18px 18px; display: grid; gap: 12px; font-size: 14px; }
+.ev-l { font-size: 12px; font-weight: 700; color: var(--faint); margin-bottom: 4px; }
+.ev-q { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); }
+mark { background: color-mix(in srgb, var(--buff) 18%, transparent); color: inherit; padding: 0 2px; border-radius: 3px; }
+mark.bad { background: color-mix(in srgb, var(--nerf) 18%, transparent); }
+.warnbox { padding: 10px 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--nerf) 45%, transparent); background: color-mix(in srgb, var(--nerf) 6%, transparent); }
+.warnbox b { color: var(--nerf); }
+.btn { display: inline-flex; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 13px; }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+.bar i:nth-child(1) { background: var(--buff); } .bar i:nth-child(2) { background: var(--nerf); } .bar i:nth-child(3) { background: var(--faint); opacity: .5; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 980px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .search { display: none; }
+  .me { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .mock-bar span { display: none; }
+  .mock-bar button:first-of-type { margin-left: auto; }
+  .games a span { display: none; }
+  .games a { padding: 4px; }
+  .ch-top { grid-template-columns: 52px 1fr; }
+  .ch-top img { width: 52px; height: 52px; }
+  .ch-top .follow { grid-column: 1 / -1; }
+  .ch-name { font-size: 20px; }
+  .item { grid-template-columns: minmax(0, 1fr) 40px; gap: 2px 10px; }
+  .item .cat { grid-column: 1; grid-row: 2; font-size: 12px; }
+  .item .t { grid-column: 1; grid-row: 1; white-space: normal; }
+  .item .who { grid-column: 1; grid-row: 3; }
+  .item .time { display: none; }
+  .item .rec { grid-column: 2; grid-row: 1 / 3; }
+  .item .cat::after { content: ""; }
+  .peek { grid-column: 1 / -1; grid-row: 4; }
+  .tips { grid-template-columns: 1fr; }
+  .e-head .trust-t { margin-left: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="mock-bar" role="toolbar" aria-label="시안 설정">
+  <span>4차 시안 — 정보성 커뮤니티 (2차 기반 + 레퍼런스)</span>
+  <button type="button" data-screen="home" aria-pressed="true">게임 채널</button>
+  <button type="button" data-screen="detail" aria-pressed="false">패치 요약 상세</button>
+  <button type="button" id="theme" aria-pressed="false">다크 모드</button>
+</div>
+
+<header class="gh">
+  <div class="gh-in">
+    <a class="logo" href="#"><span class="logo-mark" aria-hidden="true">+</span>오늘의 패치</a>
+    <nav class="games" aria-label="게임 전환">
+      <a href="#" aria-current="true"><img src="../../assets/aion2-logo.png" alt=""><span>아이온2</span></a>
+      <a href="#"><img src="../../assets/dokkaebi-world.png" alt=""><span>도깨비의 세계</span></a>
+      <a href="#"><img src="../../assets/temppal.png" alt=""><span>템빨</span></a>
+    </nav>
+    <div class="search" role="search">게임, 패치, 글 검색</div>
+    <span class="me" aria-label="내 계정">나</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Channel header -->
+  <section class="ch" aria-label="아이온2 채널">
+    <div class="ch-top">
+      <img src="../../assets/aion2-logo.png" alt="">
+      <div>
+        <h1 class="ch-name">아이온2</h1>
+        <div class="ch-meta">
+          <span>팔로워 <b>12,340</b></span>
+          <span>오늘 글 <b>382</b></span>
+          <span>최근 패치 <b>11/25</b></span>
+          <span class="coupon">THANKSFROMAION2 <button type="button">쿠폰 복사</button></span>
+        </div>
+      </div>
+      <button class="follow on" type="button">팔로우 중</button>
+    </div>
+    <nav class="tabs" aria-label="게시판">
+      <a href="#" data-screen-link="home" aria-current="page">홈</a>
+      <a href="#" data-screen-link="detail">패치 요약<span class="ai">AI</span></a>
+      <a href="#">정보·공략</a>
+      <a href="#">질문</a>
+      <a href="#">자유</a>
+      <a href="#">직업별</a>
+      <a href="#">개념글</a>
+      <a href="#">일정</a>
+    </nav>
+  </section>
+
+<!-- ===================== CHANNEL HOME ===================== -->
+<section class="screen" id="home">
+  <div class="grid">
+    <div class="col">
+
+      <article class="box patch" aria-label="최신 패치 AI 요약">
+        <div class="p-head">
+          <span class="label ai">AI 요약</span>
+          <span class="label grade">중요도 매우 높음</span>
+          <span class="label trust">원문 대조 11/12</span>
+          <span class="p-date">공식 업데이트 · 11월 25일</span>
+        </div>
+        <h2 class="p-title">11/25(수) 업데이트 노트</h2>
+        <ul class="tldr">
+          <li>어비스 서버 리매칭으로 아티팩트 점령 상태와 어비스 회랑이 초기화됐어요.</li>
+          <li>원정·초월 던전에 파티 없이 도전하는 1인 모드가 생겼어요.</li>
+          <li>마이너스 키나가 도입돼 잔액이 음수면 거래소·서버 이전이 막혀요.</li>
+        </ul>
+        <div class="counts" aria-label="변경 분류">
+          <span class="count">클래스<b>4</b></span><span class="count">콘텐츠<b>3</b></span><span class="count">편의<b>3</b></span><span class="count">상점<b>2</b></span>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt>살성 · 살 지속 시간<span class="mine">내 직업</span></dt><dd class="up"><span class="from">5초 →</span>7초 ▲</dd></div>
+          <div class="stat"><dt>살성 · 살 강타 증가 효과<span class="mine">내 직업</span></dt><dd class="down"><span class="from">3% →</span>2% ▼</dd></div>
+          <div class="stat"><dt>공통 · 큐브 슬롯</dt><dd class="up">10칸 추가 ▲</dd></div>
+        </dl>
+        <div class="talk">
+          <span class="avatars" aria-hidden="true"><span class="av a1">별</span><span class="av a2">달</span><span class="av a3">검</span><span class="av a4">치</span></span>
+          <span><b>후기 32</b> · 질문 8 · 공략 3</span>
+          <span>체감 <b class="up">상향 58%</b></span>
+          <a class="go" href="#" data-goto="detail">변경점 전체 보기</a>
+        </div>
+      </article>
+
+      <section class="box" aria-labelledby="board-h">
+        <div class="box-h"><h2 id="board-h">전체글</h2><span class="r">오늘 382개</span></div>
+        <div class="board-tools">
+          <button class="chip" type="button" aria-pressed="true">전체</button>
+          <button class="chip" type="button" aria-pressed="false">개념글</button>
+          <button class="chip" type="button" aria-pressed="false">11/25 패치 관련</button>
+          <button class="chip" type="button" aria-pressed="false">내 직업</button>
+          <button class="write" type="button">글쓰기</button>
+        </div>
+        <ul class="list">
+          <li class="item official">
+            <span class="cat">공식</span>
+            <a class="t" href="#" data-goto="detail"><span class="dot" style="background:var(--legendary)" aria-label="중요도 매우 높음"></span>[안내] 11/25(수) 업데이트 노트<span class="cm">[32]</span></a>
+            <span class="who">아이온2 공식</span><span class="time">11/25</span><span class="rec">310</span>
+            <div class="peek"><span class="label ai">AI</span><b>어비스 리매칭 · 1인 모드 · 마이너스 키나.</b> 살성은 살 7초(▲), 강타 2%(▼).</div>
+          </li>
+          <li class="item official">
+            <span class="cat">공식</span>
+            <a class="t" href="#"><span class="dot" style="background:var(--rare)" aria-label="중요도 보통"></span>[안내] 키나 회수(마이너스 키나) 조치 시행 안내<span class="cm">[12]</span></a>
+            <span class="who">아이온2 공식</span><span class="time">11/27</span><span class="rec">88</span>
+          </li>
+          <li class="item">
+            <span class="cat">공략</span>
+            <a class="t" href="#"><span class="best">개념</span>11/25 패치 후 살성 딜 사이클 정리<span class="cm">[18]</span></a>
+            <span class="who">별빛살성 <span>살성</span></span><span class="time">2시간</span><span class="rec">124</span>
+          </li>
+          <li class="item">
+            <span class="cat">질문</span>
+            <a class="t" href="#">마이너스 키나 걸리면 뭐가 막히나요?<span class="cm">[31]</span></a>
+            <span class="who">키나부자 <span>치유성</span></span><span class="time">3시간</span><span class="rec">12</span>
+          </li>
+          <li class="item">
+            <span class="cat">정보</span>
+            <a class="t" href="#">1인 모드 드라웁니르 솔플 후기 (보상 비교표 있음)<span class="cm">[25]</span></a>
+            <span class="who">혼자가편해 <span>검성</span></span><span class="time">5시간</span><span class="rec">87</span>
+          </li>
+          <li class="item">
+            <span class="cat">자유</span>
+            <a class="t" href="#">큐브 50칸 확장이라더니 10칸이던데요?<span class="cm">[9]</span></a>
+            <span class="who">인벤토리부족 <span>궁성</span></span><span class="time">6시간</span><span class="rec">41</span>
+          </li>
+          <li class="item">
+            <span class="cat">직업별</span>
+            <a class="t" href="#">검성 맹타 즉시 취소 체감 어떠세요<span class="cm">[14]</span></a>
+            <span class="who">검성은눈물 <span>검성</span></span><span class="time">8시간</span><span class="rec">22</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="col">
+      <section class="box" aria-labelledby="tool-h">
+        <div class="box-h"><h2 id="tool-h">바로가기</h2></div>
+        <div class="tools">
+          <a class="tool" href="#"><i aria-hidden="true">🎟</i>쿠폰함<span class="n">1개</span></a>
+          <a class="tool" href="#"><i aria-hidden="true">📅</i>일정</a>
+          <a class="tool" href="#"><i aria-hidden="true">✅</i>할 일<span class="n">3개</span></a>
+          <a class="tool" href="#"><i aria-hidden="true">📈</i>패치 히스토리</a>
+          <a class="tool" href="#"><i aria-hidden="true">⚔</i>직업별 변경</a>
+          <a class="tool" href="#"><i aria-hidden="true">💬</i>AI에게 질문</a>
+        </div>
+      </section>
+
+      <section class="box" aria-labelledby="hot-h">
+        <div class="box-h"><h2 id="hot-h">개념글</h2><a class="r" href="#">더보기</a></div>
+        <div class="seg" role="group" aria-label="기간">
+          <button class="chip" type="button" aria-pressed="true">실시간</button>
+          <button class="chip" type="button" aria-pressed="false">12시간</button>
+          <button class="chip" type="button" aria-pressed="false">하루</button>
+        </div>
+        <ol class="hot">
+          <li><div><div class="t">11/25 패치 후 살성 딜 사이클 정리</div><div class="s">추천 124 · 댓글 18</div></div></li>
+          <li><div><div class="t">1인 모드 드라웁니르 솔플 후기</div><div class="s">추천 87 · 댓글 25</div></div></li>
+          <li><div><div class="t">큐브 50칸 확장이라더니 10칸이던데요?</div><div class="s">추천 41 · 댓글 9</div></div></li>
+          <li><div><div class="t">어비스 그룹별 점령전 시간표 정리</div><div class="s">추천 39 · 댓글 6</div></div></li>
+        </ol>
+      </section>
+
+      <section class="box" aria-labelledby="dl-h">
+        <div class="box-h"><h2 id="dl-h">마감 임박</h2></div>
+        <ul class="dl">
+          <li><span class="dday hot">D-1</span>감사 쿠폰 THANKSFROMAION2</li>
+          <li><span class="dday hot">D-6</span>앙코르 콜렉션 외형 판매</li>
+          <li><span class="dday">점검</span>정기점검 사전 안내</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== PATCH SUMMARY DETAIL ===================== -->
+<section class="screen" id="detail" hidden>
+  <div class="grid">
+    <div class="col">
+      <div class="crumb">아이온2 / 패치 요약 / 11/25(수) 업데이트 노트</div>
+      <article class="box">
+        <div class="patch" style="padding-bottom:14px">
+          <div class="p-head">
+            <span class="label ai">AI 요약</span>
+            <span class="label grade">중요도 매우 높음</span>
+            <span class="label trust">원문 대조 11/12</span>
+            <span class="p-date">gemini-3.5-flash-lite · 12월 1일</span>
+          </div>
+          <h1 class="p-title">11/25(수) 업데이트 노트</h1>
+          <ul class="tldr">
+            <li>어비스 서버 리매칭으로 아티팩트 점령 상태와 어비스 회랑이 초기화됐어요.</li>
+            <li>원정·초월 던전에 파티 없이 도전하는 1인 모드가 생겼어요.</li>
+            <li>마이너스 키나가 도입돼 잔액이 음수면 거래소·서버 이전이 막혀요.</li>
+          </ul>
+        </div>
+        <div class="ctabs" role="group" aria-label="변경 분류">
+          <button type="button" aria-pressed="true">전체<b>12</b></button>
+          <button type="button" aria-pressed="false">내 직업<b>1</b></button>
+          <button type="button" aria-pressed="false">클래스<b>4</b></button>
+          <button type="button" aria-pressed="false">콘텐츠<b>3</b></button>
+          <button type="button" aria-pressed="false">편의<b>3</b></button>
+          <button type="button" aria-pressed="false">상점<b>2</b></button>
+        </div>
+
+        <div class="entry">
+          <div class="e-head"><span class="name">살성</span><span class="label mix">조정</span><span class="mine">내 직업</span><span class="trust-t">신뢰도 높음 · 원문 대조 완료</span></div>
+          <p class="e-one">살 지속 시간은 늘고, 살로 얻는 강타 증가 효과는 줄어요.</p>
+          <ul class="lines">
+            <li><span class="k">살 · 지속 시간</span><span class="v up">5초 → 7초</span></li>
+            <li><span class="k">살 · 강타 증가 효과</span><span class="v down">3% → 2%</span></li>
+            <li><span class="k">기습 · 입력 시 기존 스킬 취소</span><span class="v up">즉시 적용</span></li>
+          </ul>
+          <div class="tips">
+            <div class="tip"><b>살성이라면</b>살 유지 시간이 길어져 연계를 2번까지 넣을 여유가 생겨요.</div>
+            <div class="tip warn"><b>주의할 점</b>강타 의존 빌드는 피해량이 소폭 줄어요. 세팅을 다시 점검하세요.</div>
+          </div>
+          <div class="e-talk">
+            <span class="vote" role="group" aria-label="체감 투표"><button type="button" class="up">상향 52%</button><button type="button" class="down">하향 31%</button><button type="button">모름 17%</button></span>
+            <span class="best-c"><span class="av a1" aria-hidden="true">별</span><span class="q"><b>별빛살성</b> 살 7초면 연계 여유 생겨요. 강타 1%는 체감 거의 없음.</span></span>
+            <a href="#" style="color:var(--brand);font-weight:700">후기 14</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="e-head"><span class="name">원정·초월 1인 모드</span><span class="label new">신규</span><span class="trust-t">신뢰도 높음 · 원문 대조 완료</span></div>
+          <p class="e-one">파티 없이 혼자 도전할 수 있는 모드가 원정 8곳, 초월 1곳에 추가됐어요.</p>
+          <ul class="lines">
+            <li><span class="k">대상 원정</span><span class="v">드라웁니르 외 7곳</span></li>
+            <li><span class="k">대상 초월</span><span class="v">가라앉은 생명의 신전 1~4단계</span></li>
+            <li><span class="k">파티 초대·모집</span><span class="v down">불가</span></li>
+          </ul>
+          <div class="tips">
+            <div class="tip"><b>할 일</b>파티 매칭이 어려웠던 던전부터 1인 모드로 진행해 보세요.</div>
+            <div class="tip warn"><b>주의할 점</b>재도전하면 1인 모드로 바로 다시 시작돼요.</div>
+          </div>
+          <div class="e-talk">
+            <span class="vote" role="group" aria-label="체감 투표"><button type="button" class="up">좋아요 74%</button><button type="button" class="down">아쉬워요 12%</button><button type="button">모름 14%</button></span>
+            <span class="best-c"><span class="av a2" aria-hidden="true">혼</span><span class="q"><b>혼자가편해</b> 드라웁니르 솔플 20분 컷, 보상은 파티랑 동일해요.</span></span>
+            <a href="#" style="color:var(--brand);font-weight:700">후기 8</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="e-head"><span class="name">큐브 슬롯</span><span class="label up">상향</span><span class="trust-t" style="color:var(--nerf);font-weight:700">요약과 원문 수치가 달라요</span></div>
+          <p class="e-one">기존 캐릭터를 포함해 큐브 슬롯이 늘어나요.</p>
+          <ul class="lines">
+            <li aria-current="true"><span class="k">AI 3줄 요약</span><span class="v">50칸으로 확장</span></li>
+            <li><span class="k">공식 원문</span><span class="v up">10칸 추가 확장</span></li>
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <aside class="col" style="margin-top:33px">
+      <section class="box" aria-labelledby="ev-h">
+        <div class="box-h"><h2 id="ev-h">원문 근거</h2></div>
+        <div class="ev">
+          <div><div class="ev-l">AI 요약</div><p class="ev-q">큐브 기본 슬롯 <mark class="bad">50칸으로</mark> 확장</p></div>
+          <div><div class="ev-l">공식 원문 · 기타 개선사항</div><p class="ev-q">기존 캐릭터를 포함해 큐브 슬롯이 <mark>10칸 추가</mark> 확장됩니다.</p></div>
+          <div class="warnbox"><b>요약이 원문과 달라요.</b> 원문 기준 10칸 추가예요. 운영팀이 확인 중이에요.</div>
+          <div style="display:flex;gap:6px"><a class="btn" href="#">공식 원문 열기</a><button class="btn" type="button">오류 제보</button></div>
+        </div>
+      </section>
+      <section class="box" aria-labelledby="re-h">
+        <div class="box-h"><h2 id="re-h">이 패치에 대한 반응</h2><span class="r">후기 32</span></div>
+        <div class="ev">
+          <div><div class="bar" aria-hidden="true"><i style="width:58%"></i><i style="width:24%"></i><i style="width:18%"></i></div>
+          <div class="legend"><span>긍정 58%</span><span>부정 24%</span><span>질문 18%</span></div></div>
+          <p style="margin:0">1인 모드는 대체로 반기는 분위기이고, 마이너스 키나는 "어떤 행동이 막히는지" 묻는 질문이 가장 많아요.</p>
+        </div>
+      </section>
+      <section class="box" aria-labelledby="rel-h">
+        <div class="box-h"><h2 id="rel-h">이 패치 관련 글</h2></div>
+        <ol class="hot">
+          <li><div><div class="t">살성 딜 사이클 정리</div><div class="s">공략 · 추천 124</div></div></li>
+          <li><div><div class="t">마이너스 키나 걸리면 뭐가 막히나요?</div><div class="s">질문 · 댓글 31</div></div></li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<script>
+  const show = (id) => {
+    document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; });
+    document.querySelectorAll('[data-screen]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.screen === id)));
+    document.querySelectorAll('[data-screen-link]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.screenLink === id));
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll('[data-screen]').forEach((b) => b.addEventListener('click', () => show(b.dataset.screen)));
+  document.querySelectorAll('[data-screen-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.screenLink); }));
+  document.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.goto); }));
+  const themeBtn = document.getElementById('theme');
+  themeBtn.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  });
+  if (location.hash === '#detail') show('detail');
+</script>
+</body>
+</html>

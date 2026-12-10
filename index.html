@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f8f7" />
+    <meta name="theme-color" content="#f4f5f6" />
     <meta name="description" content="게임별 공식 소식과 커뮤니티 게시글을 찾아보고 질문과 공략, 토론을 나눠 보세요." />
     <title>오늘의 패치 | 게임 소식과 커뮤니티</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -12,10 +12,15 @@
         if (localStorage.getItem("todaypatch.theme") === '"dark"') document.documentElement.dataset.theme = "dark";
       } catch {}
     </script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./redesign.css" />
     <script src="./data/aion2.js" defer></script>
     <script src="./data/dokkaebi.js" defer></script>
     <script src="./community.js" defer></script>
+    <script src="./patch-note.js" defer></script>
     <script src="./app.js" defer></script>
   </head>
   <body>

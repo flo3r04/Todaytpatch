@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 패치 — 3차 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root {
+  --page: #f1f2f6;
+  --card: #ffffff;
+  --soft: #f5f6fa;
+  --ink: #171a26;
+  --sub: #4d5468;
+  --faint: #8a90a4;
+  --hair: #eceef3;
+  --brand: #5b45e0;
+  --brand-soft: #eeebff;
+  --up: #12a36a;
+  --down: #e5394f;
+  --new: #5b45e0;
+  --chg: #f0a020;
+  --legendary: #d89412;
+  --epic: #8a4dff;
+  --rare: #2f7fe0;
+  --shadow: 0 1px 2px rgba(23,26,38,.04), 0 8px 24px rgba(23,26,38,.05);
+  --r-lg: 20px;
+  --r-md: 14px;
+}
+[data-theme="dark"] {
+  --page: #101219;
+  --card: #1a1d28;
+  --soft: #222634;
+  --ink: #f0f2f8;
+  --sub: #c3c8d9;
+  --faint: #8f96ad;
+  --hair: #2a2f3f;
+  --brand: #9d8cff;
+  --brand-soft: #2a2747;
+  --up: #3fd68f;
+  --down: #ff6a7d;
+  --new: #9d8cff;
+  --chg: #ffbe4d;
+  --legendary: #f2b84b;
+  --epic: #b98cff;
+  --rare: #6cb2ff;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; font-size: 16px; line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+.mock-bar { position: sticky; top: 0; z-index: 30; display: flex; gap: 8px; align-items: center; padding: 8px 20px; background: #0c0d14; color: #b9bdd0; font-size: 13px; }
+.mock-bar span { margin-right: auto; }
+.mock-bar button { white-space: nowrap; padding: 4px 12px; border: 1px solid #383c52; border-radius: 999px; background: transparent; color: #b9bdd0; }
+.mock-bar button[aria-pressed="true"] { border-color: #9d8cff; color: #fff; }
+
+/* App shell */
+.top { position: sticky; top: 37px; z-index: 20; background: color-mix(in srgb, var(--page) 85%, transparent); backdrop-filter: blur(12px); }
+.top-in { display: flex; align-items: center; gap: 20px; width: min(1180px, calc(100% - 40px)); margin: 0 auto; height: 64px; }
+.logo { font-weight: 800; font-size: 18px; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+.logo-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: var(--brand); color: #fff; }
+.logo-mark svg { width: 16px; height: 16px; stroke-width: 2.6; }
+.seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 12px; background: var(--soft); }
+.seg a, .seg button { display: flex; align-items: center; gap: 7px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; font-size: 14px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+.seg [aria-current], .seg [aria-pressed="true"], .seg [aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.seg img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.top .seg { margin-left: 8px; }
+.nav { display: flex; gap: 4px; margin-left: auto; }
+.nav a { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--sub); }
+.nav a[aria-current] { color: var(--brand); background: var(--brand-soft); }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); color: var(--sub); position: relative; }
+.icon-btn .badge { position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--down); border: 2px solid var(--card); }
+.me { width: 40px; height: 40px; border-radius: 12px; background: #ffd9b0; color: #7a3d00; display: grid; place-items: center; font-weight: 800; }
+
+.wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 12px 0 100px; }
+.screen[hidden] { display: none; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.grid > * { min-width: 0; }
+.col > * + * { margin-top: 20px; }
+.card { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 22px; }
+.card-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.card-h h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.card-h .more { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--faint); }
+
+/* Greeting + timeline */
+.hello { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 8px 0 20px; }
+.hello h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.25; }
+.hello p { margin: 6px 0 0; color: var(--sub); }
+.kpis { display: flex; gap: 10px; }
+.kpi { min-width: 96px; padding: 12px 16px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow); }
+.kpi b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.kpi span { font-size: 13px; color: var(--faint); }
+.kpi.mine b { color: var(--brand); }
+
+.timeline { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
+.day { padding: 10px 8px 12px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow); text-align: center; }
+.day .d { font-size: 13px; color: var(--faint); }
+.day .n { font-size: 17px; font-weight: 800; }
+.day .dots { display: flex; justify-content: center; gap: 4px; height: 8px; margin-top: 6px; }
+.day .dots i { width: 8px; height: 8px; border-radius: 50%; }
+.day.on { background: var(--ink); color: var(--card); }
+.day.on .d { color: color-mix(in srgb, var(--card) 70%, transparent); }
+
+/* Hero patch card */
+.hero { padding: 0; overflow: hidden; }
+.hero-top { padding: 22px 22px 0; }
+.p-head { display: flex; align-items: center; gap: 12px; }
+.p-icon { width: 44px; height: 44px; border-radius: 13px; object-fit: cover; }
+.p-meta { font-size: 14px; color: var(--faint); line-height: 1.35; }
+.p-meta b { display: block; color: var(--sub); font-weight: 700; }
+.pill { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.pill.legendary { color: var(--legendary); background: color-mix(in srgb, var(--legendary) 14%, transparent); }
+.pill .gems { display: inline-flex; gap: 2px; }
+.pill .gems i { width: 6px; height: 6px; transform: rotate(45deg); background: currentColor; border-radius: 1px; }
+.pill .gems i.off { opacity: .25; }
+.p-title { margin: 14px 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.3; }
+.p-one { margin: 0; color: var(--sub); }
+
+/* Change meter: the main visual */
+.meter { margin: 18px 0 0; }
+.meter-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 3px; }
+.meter-bar i { display: block; height: 100%; border-radius: 3px; }
+.meter-leg { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: var(--sub); }
+.meter-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.meter-leg b { color: var(--ink); font-weight: 800; }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.areas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 18px; }
+.area { padding: 12px 8px 10px; border-radius: var(--r-md); background: var(--soft); text-align: center; }
+.area svg { width: 22px; height: 22px; color: var(--sub); }
+.area .lbl { display: block; font-size: 13px; color: var(--sub); margin-top: 4px; }
+.area b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; }
+.area.focus { background: var(--brand-soft); }
+.area.focus svg, .area.focus b { color: var(--brand); }
+
+/* My class impact */
+.mine-box { margin: 18px 22px 0; padding: 16px; border-radius: var(--r-md); background: var(--brand-soft); }
+.mine-h { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: var(--brand); margin-bottom: 10px; }
+.mine-h .net { margin-left: auto; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--card); color: var(--up); }
+.cmp { display: grid; grid-template-columns: 130px 1fr 92px; gap: 12px; align-items: center; font-size: 14px; padding: 5px 0; }
+.cmp .name { color: var(--ink); font-weight: 600; }
+.bars { display: grid; gap: 3px; }
+.bars i { display: block; height: 7px; border-radius: 4px; }
+.bars .b { background: color-mix(in srgb, var(--faint) 45%, transparent); }
+.cmp .val { text-align: right; font-weight: 800; white-space: nowrap; }
+.cmp .val s { color: var(--faint); font-weight: 500; text-decoration: none; margin-right: 4px; }
+.up-t { color: var(--up); } .down-t { color: var(--down); }
+
+/* Community row under hero */
+.pulse { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; margin-top: 18px; padding: 16px 22px; border-top: 1px solid var(--hair); }
+.avatars { display: flex; }
+.av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; border: 2px solid var(--card); }
+.avatars .av + .av { margin-left: -9px; }
+.a1 { background: #e8784a; } .a2 { background: #3f9b7a; } .a3 { background: #5b6fe0; } .a4 { background: #c25aa8; }
+.mood { min-width: 0; }
+.mood-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; }
+.mood-bar i:nth-child(1) { background: var(--up); } .mood-bar i:nth-child(2) { background: var(--down); } .mood-bar i:nth-child(3) { background: color-mix(in srgb, var(--faint) 50%, transparent); }
+.mood-t { font-size: 13px; color: var(--sub); margin-top: 5px; }
+.mood-t b { color: var(--up); }
+.go { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; border: 0; white-space: nowrap; }
+.go.ghost { background: var(--soft); color: var(--ink); }
+
+/* Feed list */
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); }
+.feed li:first-child { border-top: 0; padding-top: 0; }
+.feed .p-icon { width: 40px; height: 40px; border-radius: 12px; }
+.f-title { font-weight: 700; font-size: 15px; line-height: 1.4; }
+.f-sub { font-size: 13px; color: var(--faint); margin-top: 2px; display: flex; gap: 8px; align-items: center; }
+.mini { display: flex; width: 64px; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px; }
+.mini i { display: block; height: 100%; }
+.tier { width: 10px; height: 10px; border-radius: 3px; transform: rotate(45deg); }
+.folded { margin-top: 10px; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--soft); color: var(--sub); font-size: 14px; font-weight: 600; }
+
+/* Deadline rings */
+.dl { display: grid; gap: 14px; }
+.dl-row { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; }
+.ring { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c, var(--brand)) calc(var(--p) * 1%), var(--soft) 0); position: relative; }
+.ring::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--card); }
+.ring b { position: relative; z-index: 1; font-size: 13px; font-weight: 800; }
+.dl-t { font-weight: 700; font-size: 15px; line-height: 1.35; }
+.dl-s { font-size: 13px; color: var(--faint); }
+.copy { padding: 6px 12px; border-radius: 10px; border: 0; background: var(--brand-soft); color: var(--brand); font-weight: 700; font-size: 13px; }
+.check { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--hair); background: transparent; }
+
+.hot { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.hot li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; }
+.hot .av { width: 30px; height: 30px; border: 0; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--sub); vertical-align: 1px; }
+.tag.guide { background: color-mix(in srgb, var(--up) 14%, transparent); color: var(--up); }
+.tag.q { background: color-mix(in srgb, var(--chg) 18%, transparent); color: color-mix(in srgb, var(--chg) 70%, var(--ink)); }
+
+/* Detail */
+.back { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 14px; color: var(--sub); font-weight: 600; font-size: 15px; }
+.dgrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.dgrid > * { min-width: 0; }
+.donut-wrap { display: grid; grid-template-columns: 140px 1fr; gap: 22px; align-items: center; }
+.donut { width: 140px; height: 140px; border-radius: 50%; position: relative; display: grid; place-items: center;
+  background: conic-gradient(var(--up) 0 33.3%, var(--down) 0 41.6%, var(--new) 0 58.3%, var(--chg) 0 100%); }
+.donut::after { content: ""; position: absolute; inset: 18px; border-radius: 50%; background: var(--card); }
+.donut div { position: relative; z-index: 1; text-align: center; line-height: 1.1; }
+.donut b { display: block; font-size: 32px; font-weight: 800; }
+.donut span { font-size: 13px; color: var(--faint); }
+.legend-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.legend-list div { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--sub); }
+.legend-list b { margin-left: auto; color: var(--ink); font-weight: 800; }
+
+.ctable { display: grid; gap: 4px; }
+.crow { display: grid; grid-template-columns: 26px 1fr 1.2fr 86px; gap: 12px; align-items: center; padding: 12px 10px; border-radius: 12px; }
+.crow.mine { background: var(--brand-soft); }
+.dir { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; }
+.dir.up { background: var(--up); } .dir.down { background: var(--down); } .dir.new { background: var(--new); }
+.crow .name { font-weight: 700; font-size: 15px; line-height: 1.35; }
+.crow .name small { display: block; font-weight: 500; font-size: 13px; color: var(--faint); }
+.crow .val { text-align: right; font-weight: 800; white-space: nowrap; }
+.crow .val s { text-decoration: none; color: var(--faint); font-weight: 500; margin-right: 4px; }
+
+.parts { display: grid; gap: 10px; }
+.part { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 14px; border-radius: var(--r-md); background: var(--soft); }
+.part .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--card); color: var(--sub); }
+.part .t { font-weight: 700; font-size: 15px; }
+.part .s { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--faint); margin-top: 4px; }
+.part .cnt { display: flex; gap: 6px; font-size: 13px; font-weight: 800; }
+.part.open { background: var(--card); box-shadow: inset 0 0 0 2px var(--brand-soft); grid-template-columns: 40px 1fr auto; }
+.part-body { grid-column: 1 / -1; display: grid; gap: 10px; padding-top: 4px; }
+.sent { display: flex; gap: 10px; align-items: start; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--soft); text-align: left; font-size: 15px; }
+.sent[aria-pressed="true"] { background: color-mix(in srgb, var(--down) 10%, transparent); }
+.sent .flag { margin-left: auto; flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--down); }
+.vote { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.vote button { padding: 10px; border: 0; border-radius: 12px; background: var(--soft); font-weight: 700; font-size: 14px; }
+.vote button b { display: block; font-size: 20px; }
+.vote .v-up b { color: var(--up); } .vote .v-down b { color: var(--down); }
+.bubble { display: grid; grid-template-columns: 30px 1fr; gap: 10px; }
+.bubble .av { width: 30px; height: 30px; border: 0; }
+.bubble p { margin: 0; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: var(--soft); font-size: 15px; }
+.bubble .who { font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+.bubble .who span { font-weight: 500; color: var(--faint); margin-left: 6px; }
+
+.ev-q { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 15px; }
+.ev-l { font-size: 13px; font-weight: 700; color: var(--faint); margin: 12px 0 6px; }
+.ev-l:first-child { margin-top: 0; }
+mark { background: color-mix(in srgb, var(--up) 20%, transparent); color: inherit; padding: 0 3px; border-radius: 4px; }
+mark.bad { background: color-mix(in srgb, var(--down) 20%, transparent); }
+.warn { display: flex; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--down) 9%, transparent); font-size: 14px; color: var(--sub); }
+.warn svg { color: var(--down); }
+.warn b { color: var(--down); display: block; }
+.trust { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: 13px; color: var(--sub); }
+.trust b { color: var(--ink); }
+
+.tabbar { display: none; }
+
+@media (max-width: 1000px) {
+  .grid, .dgrid { grid-template-columns: minmax(0, 1fr); }
+  .nav { display: none; }
+}
+@media (max-width: 640px) {
+  .top-in { gap: 10px; }
+  .top .seg span { display: none; }
+  .top .seg a { padding: 6px 8px; }
+  .icon-btn { display: none; }
+  .me { margin-left: auto; }
+  .hello h1 { font-size: 24px; }
+  .kpis { width: 100%; }
+  .kpi { flex: 1; min-width: 0; }
+  .timeline { grid-template-columns: repeat(7, 62px); overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding: 2px 20px 6px; }
+  .day .n { font-size: 15px; }
+  .areas { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .area { padding: 10px 2px 8px; }
+  .area .lbl { font-size: 12px; }
+  .cmp { grid-template-columns: 1fr 84px; }
+  .cmp .bars { grid-column: 1 / -1; grid-row: 2; }
+  .pulse { grid-template-columns: auto 1fr; }
+  .pulse .go { grid-column: 1 / -1; justify-content: center; }
+  .donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+  .legend-list { width: 100%; }
+  .crow { grid-template-columns: 26px 1fr 80px; }
+  .crow .bars { grid-column: 2 / -1; grid-row: 2; }
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 25; padding: 8px; border-radius: 20px; background: var(--card); box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+  .tabbar a { display: grid; justify-items: center; gap: 2px; padding: 6px 0; font-size: 11px; font-weight: 700; color: var(--faint); }
+  .tabbar a[aria-current] { color: var(--brand); }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></symbol>
+  <symbol id="i-castle" viewBox="0 0 24 24"><path d="M4 21V9l2-1V4h2v2h2V4h4v2h2V4h2v4l2 1v12zM10 21v-5a2 2 0 0 1 4 0v5"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4M12 8v1.5M12 15.5V17"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8zM3 21l6-6"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2 20h20zM12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 14 0v3l-2 1v4H7v-4l-2-1z"/><circle cx="9.5" cy="11.5" r="1.2"/><circle cx="14.5" cy="11.5" r="1.2"/></symbol>
+</svg>
+
+<div class="mock-bar" role="toolbar" aria-label="시안 설정">
+  <span>3차 시안 — 시각 정보 · 앱 디자인</span>
+  <button type="button" data-screen="home" aria-pressed="true">홈</button>
+  <button type="button" data-screen="detail" aria-pressed="false">패치 상세</button>
+  <button type="button" id="theme" aria-pressed="false">다크 모드</button>
+</div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#"><span class="logo-mark"><svg class="i"><use href="#i-plus"/></svg></span>오늘의 패치</a>
+    <nav class="seg" aria-label="게임 전환">
+      <a href="#" aria-current="true"><img src="../../assets/aion2-logo.png" alt=""><span>아이온2</span></a>
+      <a href="#"><img src="../../assets/dokkaebi-world.png" alt=""><span>도깨비의 세계</span></a>
+    </nav>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-home"/></svg>홈</a>
+      <a href="#"><svg class="i"><use href="#i-chart"/></svg>히스토리</a>
+      <a href="#"><svg class="i"><use href="#i-clock"/></svg>일정</a>
+      <a href="#"><svg class="i"><use href="#i-chat"/></svg>커뮤니티</a>
+    </nav>
+    <button class="icon-btn" type="button" aria-label="알림 3개"><svg class="i"><use href="#i-bell"/></svg><span class="badge"></span></button>
+    <span class="me" aria-label="내 계정">나</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ===================== HOME ===================== -->
+<section class="screen" id="home">
+  <div class="hello">
+    <div>
+      <h1>이번 패치,<br>살성에게는 꽤 좋아요</h1>
+      <p>아이온2 11/25 업데이트 기준 · 유저 58%가 체감 상향</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>12</b><span>변경점</span></div>
+      <div class="kpi mine"><b>2</b><span>내 직업</span></div>
+      <div class="kpi"><b>3</b><span>마감 임박</span></div>
+    </div>
+  </div>
+
+  <div class="timeline" aria-label="최근 7일 공식 소식">
+    <div class="day on"><div class="d">수</div><div class="n">11/25</div><div class="dots"><i style="background:var(--legendary)"></i></div></div>
+    <div class="day"><div class="d">목</div><div class="n">11/26</div><div class="dots"></div></div>
+    <div class="day"><div class="d">금</div><div class="n">11/27</div><div class="dots"><i style="background:var(--epic)"></i><i style="background:var(--rare)"></i></div></div>
+    <div class="day"><div class="d">토</div><div class="n">11/28</div><div class="dots"><i style="background:var(--rare)"></i></div></div>
+    <div class="day"><div class="d">일</div><div class="n">11/29</div><div class="dots"><i style="background:var(--rare)"></i></div></div>
+    <div class="day"><div class="d">월</div><div class="n">11/30</div><div class="dots"><i style="background:var(--rare)"></i></div></div>
+    <div class="day"><div class="d">화</div><div class="n">12/1</div><div class="dots"><i style="background:var(--faint)"></i></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <article class="card hero">
+        <div class="hero-top">
+          <div class="p-head">
+            <img class="p-icon" src="../../assets/aion2-logo.png" alt="">
+            <div class="p-meta"><b>아이온2 업데이트</b>11월 25일 (수)</div>
+            <span class="pill legendary"><span class="gems" aria-hidden="true"><i></i><i></i><i></i><i></i></span>중요도 최상</span>
+          </div>
+          <h2 class="p-title">11/25 업데이트 노트</h2>
+          <p class="p-one">어비스 리매칭, 원정·초월 1인 모드, 마이너스 키나 도입</p>
+
+          <div class="meter" aria-label="변경 12건: 상향 4, 하향 1, 신규 2, 변경 5">
+            <div class="meter-bar">
+              <i style="flex:4;background:var(--up)"></i><i style="flex:1;background:var(--down)"></i><i style="flex:2;background:var(--new)"></i><i style="flex:5;background:var(--chg)"></i>
+            </div>
+            <div class="meter-leg">
+              <span><i class="sw" style="background:var(--up)"></i>상향 <b>4</b></span>
+              <span><i class="sw" style="background:var(--down)"></i>하향 <b>1</b></span>
+              <span><i class="sw" style="background:var(--new)"></i>신규 <b>2</b></span>
+              <span><i class="sw" style="background:var(--chg)"></i>변경 <b>5</b></span>
+            </div>
+          </div>
+
+          <div class="areas" aria-label="영향 분야">
+            <div class="area focus"><svg class="i"><use href="#i-sword"/></svg><b>3</b><span class="lbl">전투</span></div>
+            <div class="area"><svg class="i"><use href="#i-castle"/></svg><b>2</b><span class="lbl">던전</span></div>
+            <div class="area"><svg class="i"><use href="#i-coin"/></svg><b>2</b><span class="lbl">경제</span></div>
+            <div class="area"><svg class="i"><use href="#i-tool"/></svg><b>3</b><span class="lbl">편의</span></div>
+            <div class="area"><svg class="i"><use href="#i-bag"/></svg><b>2</b><span class="lbl">상점</span></div>
+          </div>
+        </div>
+
+        <div class="mine-box">
+          <div class="mine-h"><svg class="i"><use href="#i-sword"/></svg>내 직업 · 살성<span class="net">종합 상향</span></div>
+          <div class="cmp">
+            <span class="name">살 지속 시간</span>
+            <span class="bars" aria-hidden="true"><i class="b" style="width:71%"></i><i style="width:100%;background:var(--up)"></i></span>
+            <span class="val up-t"><s>5초</s>7초</span>
+          </div>
+          <div class="cmp">
+            <span class="name">강타 증가 효과</span>
+            <span class="bars" aria-hidden="true"><i class="b" style="width:100%"></i><i style="width:67%;background:var(--down)"></i></span>
+            <span class="val down-t"><s>3%</s>2%</span>
+          </div>
+        </div>
+
+        <div class="pulse">
+          <span class="avatars" aria-hidden="true"><span class="av a1">별</span><span class="av a2">달</span><span class="av a3">검</span><span class="av a4">치</span></span>
+          <div class="mood">
+            <div class="mood-bar" aria-hidden="true"><i style="width:58%"></i><i style="width:24%"></i><i style="width:18%"></i></div>
+            <div class="mood-t">후기 32개 · <b>긍정 58%</b> · 부정 24% · 질문 18%</div>
+          </div>
+          <a class="go" href="#" data-goto="detail">자세히 보기</a>
+        </div>
+      </article>
+
+      <section class="card" aria-labelledby="feed-h">
+        <div class="card-h"><h2 id="feed-h">다른 소식</h2><a class="more" href="#">전체</a></div>
+        <ul class="feed">
+          <li><img class="p-icon" src="../../assets/dokkaebi-world.png" alt=""><div><div class="f-title">천요석 특별 수급 이벤트 사전 안내</div><div class="f-sub"><i class="tier" style="background:var(--epic)"></i>도깨비의 세계 · 11/27</div></div><span class="mini" aria-label="신규 2, 변경 1"><i style="flex:2;background:var(--new)"></i><i style="flex:1;background:var(--chg)"></i></span></li>
+          <li><img class="p-icon" src="../../assets/aion2-logo.png" alt=""><div><div class="f-title">키나 회수(마이너스 키나) 조치 시행</div><div class="f-sub"><i class="tier" style="background:var(--rare)"></i>아이온2 · 11/27</div></div><span class="mini" aria-label="변경 2, 하향 1"><i style="flex:2;background:var(--chg)"></i><i style="flex:1;background:var(--down)"></i></span></li>
+          <li><img class="p-icon" src="../../assets/aion2-logo.png" alt=""><div><div class="f-title">루드라 챌린지 사전안내</div><div class="f-sub"><i class="tier" style="background:var(--rare)"></i>아이온2 CM 아지트 · 11/27</div></div><span class="mini" aria-label="신규 1"><i style="flex:1;background:var(--new)"></i></span></li>
+        </ul>
+        <button class="folded" type="button">중요도 낮은 공지 6개 펼치기</button>
+      </section>
+    </div>
+
+    <aside class="col">
+      <section class="card" aria-labelledby="dl-h">
+        <div class="card-h"><h2 id="dl-h">놓치면 안 돼요</h2></div>
+        <div class="dl">
+          <div class="dl-row"><span class="ring" style="--p:85;--c:var(--down)"><b>D-1</b></span><div><div class="dl-t">쿠폰 THANKSFROMAION2</div><div class="dl-s">아이온2 감사 쿠폰</div></div><button class="copy" type="button">복사</button></div>
+          <div class="dl-row"><span class="ring" style="--p:71;--c:var(--chg)"><b>D-6</b></span><div><div class="dl-t">앙코르 콜렉션 판매</div><div class="dl-s">12월 16일 종료</div></div><button class="check" type="button" aria-label="완료 표시"></button></div>
+          <div class="dl-row"><span class="ring" style="--p:30;--c:var(--brand)"><b>D-9</b></span><div><div class="dl-t">천요석 특별 수급</div><div class="dl-s">도깨비의 세계</div></div><button class="check" type="button" aria-label="완료 표시"></button></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="hot-h">
+        <div class="card-h"><h2 id="hot-h">지금 뜨는 글</h2><a class="more" href="#">커뮤니티</a></div>
+        <ol class="hot">
+          <li><span class="av a1">별</span><div><div class="f-title">살성 딜 사이클 정리 (11/25)<span class="tag guide">공략</span></div><div class="f-sub">좋아요 124 · 댓글 18</div></div></li>
+          <li><span class="av a2">혼</span><div><div class="f-title">드라웁니르 1인 모드 솔플 후기</div><div class="f-sub">좋아요 87 · 댓글 25</div></div></li>
+          <li><span class="av a3">키</span><div><div class="f-title">마이너스 키나면 뭐가 막혀요?<span class="tag q">질문</span></div><div class="f-sub">댓글 31</div></div></li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== DETAIL ===================== -->
+<section class="screen" id="detail" hidden>
+  <a class="back" href="#" data-goto="home"><svg class="i"><use href="#i-back"/></svg>홈</a>
+  <div class="dgrid">
+    <div class="col">
+      <article class="card">
+        <div class="p-head">
+          <img class="p-icon" src="../../assets/aion2-logo.png" alt="">
+          <div class="p-meta"><b>아이온2 업데이트</b>11월 25일 (수) · 파트 6개</div>
+          <span class="pill legendary"><span class="gems" aria-hidden="true"><i></i><i></i><i></i><i></i></span>중요도 최상</span>
+        </div>
+        <h1 class="p-title">11/25 업데이트 노트</h1>
+        <p class="p-one">어비스 리매칭, 원정·초월 1인 모드, 마이너스 키나 도입</p>
+        <div style="height:22px"></div>
+        <div class="donut-wrap">
+          <div class="donut" aria-label="변경 12건"><div><b>12</b><span>변경점</span></div></div>
+          <div class="legend-list">
+            <div><i class="sw" style="background:var(--up)"></i>상향<b>4</b></div>
+            <div><i class="sw" style="background:var(--down)"></i>하향<b>1</b></div>
+            <div><i class="sw" style="background:var(--new)"></i>신규<b>2</b></div>
+            <div><i class="sw" style="background:var(--chg)"></i>변경<b>5</b></div>
+          </div>
+        </div>
+      </article>
+
+      <section class="card" aria-labelledby="ch-h">
+        <div class="card-h"><h2 id="ch-h">수치로 보기</h2>
+          <div class="seg" role="tablist" style="margin-left:auto"><button role="tab" aria-selected="true">내 직업 먼저</button><button role="tab" aria-selected="false">전체</button></div>
+        </div>
+        <div class="ctable">
+          <div class="crow mine"><span class="dir up">▲</span><span class="name">살 지속 시간<small>살성</small></span><span class="bars" aria-hidden="true"><i class="b" style="width:71%"></i><i style="width:100%;background:var(--up)"></i></span><span class="val up-t"><s>5초</s>7초</span></div>
+          <div class="crow mine"><span class="dir down">▼</span><span class="name">강타 증가 효과<small>살성</small></span><span class="bars" aria-hidden="true"><i class="b" style="width:100%"></i><i style="width:67%;background:var(--down)"></i></span><span class="val down-t"><s>3%</s>2%</span></div>
+          <div class="crow"><span class="dir up">▲</span><span class="name">큐브 슬롯<small>공통</small></span><span class="bars" aria-hidden="true"><i class="b" style="width:83%"></i><i style="width:100%;background:var(--up)"></i></span><span class="val up-t">+10칸</span></div>
+          <div class="crow"><span class="dir new">N</span><span class="name">원정·초월 1인 모드<small>던전 9곳</small></span><span class="bars" aria-hidden="true"></span><span class="val" style="color:var(--new)">신규</span></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="pt-h">
+        <div class="card-h"><h2 id="pt-h">파트별 변경점</h2><span class="more">후기 많은 순</span></div>
+        <div class="parts">
+          <div class="part open">
+            <span class="ico"><svg class="i"><use href="#i-sword"/></svg></span>
+            <div><div class="t">클래스 변경사항</div><div class="s"><span class="mini" aria-hidden="true"><i style="flex:2;background:var(--up)"></i><i style="flex:1;background:var(--down)"></i></span>후기 14</div></div>
+            <span class="cnt"><span class="up-t">+2</span><span class="down-t">−1</span></span>
+            <div class="part-body">
+              <button class="sent" type="button" aria-pressed="false">살성 살 지속 시간 5초 → 7초, 강타 증가 효과 3% → 2%</button>
+              <button class="sent" type="button" aria-pressed="false">검성 파멸의 맹타 · 살성 기습 · 권성 지면 강타가 입력 즉시 기존 스킬을 취소</button>
+              <div class="vote" aria-label="체감 투표">
+                <button type="button" class="v-up"><b>52%</b>체감 상향</button>
+                <button type="button" class="v-down"><b>31%</b>체감 하향</button>
+                <button type="button"><b>17%</b>모르겠음</button>
+              </div>
+              <div class="bubble"><span class="av a1">별</span><div><div class="who">별빛살성<span>살성 · 좋아요 124</span></div><p>살 7초면 2번 연계까지 여유 생겨요. 강타 1%는 체감 거의 없음.</p></div></div>
+            </div>
+          </div>
+          <div class="part open">
+            <span class="ico"><svg class="i"><use href="#i-tool"/></svg></span>
+            <div><div class="t">기타 개선사항</div><div class="s"><span class="mini" aria-hidden="true"><i style="flex:1;background:var(--up)"></i></span>후기 1</div></div>
+            <span class="cnt"><span class="up-t">+3</span></span>
+            <div class="part-body">
+              <button class="sent" type="button" aria-pressed="true">큐브 기본 슬롯 50칸으로 확장<span class="flag">원문과 다름</span></button>
+            </div>
+          </div>
+          <div class="part"><span class="ico"><svg class="i"><use href="#i-castle"/></svg></span><div><div class="t">1인 모드</div><div class="s"><span class="mini" aria-hidden="true"><i style="flex:1;background:var(--new)"></i></span>후기 8</div></div><span class="cnt" style="color:var(--new)">신규</span></div>
+          <div class="part"><span class="ico"><svg class="i"><use href="#i-coin"/></svg></span><div><div class="t">마이너스 키나 · 서버 이전</div><div class="s"><span class="mini" aria-hidden="true"><i style="flex:1;background:var(--chg)"></i></span>후기 5</div></div><span class="cnt" style="color:var(--chg)">변경 2</span></div>
+          <div class="part"><span class="ico"><svg class="i"><use href="#i-skull"/></svg></span><div><div class="t">어비스</div><div class="s"><span class="mini" aria-hidden="true"><i style="flex:1;background:var(--chg)"></i></span>후기 2</div></div><span class="cnt" style="color:var(--chg)">일정 변경</span></div>
+          <div class="part"><span class="ico"><svg class="i"><use href="#i-bag"/></svg></span><div><div class="t">프로모션</div><div class="s">판매 5종</div></div><span class="cnt" style="color:var(--faint)">상점</span></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col">
+      <section class="card" aria-labelledby="ev-h">
+        <div class="card-h"><h2 id="ev-h">원문 확인</h2></div>
+        <div class="ev-l">AI 요약</div>
+        <p class="ev-q">큐브 기본 슬롯 <mark class="bad">50칸으로</mark> 확장</p>
+        <div class="ev-l">공식 원문</div>
+        <p class="ev-q">기존 캐릭터를 포함해 큐브 슬롯이 <mark>10칸 추가</mark> 확장됩니다.</p>
+        <div class="warn"><svg class="i"><use href="#i-alert"/></svg><div><b>요약 수치가 원문과 달라요</b>원문 기준 10칸 추가예요. 검수 중이에요.</div></div>
+        <div style="display:flex;gap:8px;margin-top:14px"><a class="go" href="#">원문 열기</a><button class="go ghost" type="button">오류 제보</button></div>
+      </section>
+      <section class="card">
+        <div class="trust"><svg class="i"><use href="#i-spark"/></svg><span>AI 요약 <b>gemini-3.5-flash-lite</b> · 12월 1일<br>원문과 대조된 문장 11 / 12</span></div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabbar" aria-label="하단 메뉴">
+  <a href="#" aria-current="page"><svg class="i"><use href="#i-home"/></svg>홈</a>
+  <a href="#"><svg class="i"><use href="#i-chart"/></svg>히스토리</a>
+  <a href="#"><svg class="i"><use href="#i-clock"/></svg>일정</a>
+  <a href="#"><svg class="i"><use href="#i-chat"/></svg>커뮤니티</a>
+</nav>
+
+<script>
+  const show = (id) => {
+    document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; });
+    document.querySelectorAll('[data-screen]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.screen === id)));
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll('[data-screen]').forEach((b) => b.addEventListener('click', () => show(b.dataset.screen)));
+  document.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.goto); }));
+  const themeBtn = document.getElementById('theme');
+  themeBtn.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  });
+  if (location.hash === '#detail') show('detail');
+</script>
+</body>
+</html>
