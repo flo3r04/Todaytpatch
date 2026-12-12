@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "aion2": {
     "lastPatchDate": "2026. 12. 09.",
-    "crawledAt": "2026-12-11T20:53:32.579Z",
+    "crawledAt": "2026-12-12T11:06:44.395Z",
     "sinceDate": "2026-11-18",
     "sources": [
       {
@@ -157,6 +157,54 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "notice-6b1cb8b01661b6444b4d8898",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "아이온2 공식 공지",
+        "title": "[안내] 크리스마스 특집 라이브 방송 안내",
+        "excerpt": "12월 15일 <AION2 크리스마스 선물 대방출! 특집 방송>이 진행됩니다.",
+        "url": "https://aion2.plaync.com/ko-kr/board/notice/view?articleId=6b1cb8b01661b6444b4d8898",
+        "postedAt": "2026-12-12T03:00:00.001Z",
+        "updatedAt": "2026-12-12T03:00:32.893Z",
+        "date": "2026. 12. 12.",
+        "meta": "2026. 12. 12. 게시",
+        "summary": "12월 15일 <AION2 크리스마스 선물 대방출! 특집 방송>이 진행됩니다.\n곧 찾아올 크리스마스를 맞이해 데바님들을 위한 다양한 선물을 준비했으니 많은 관심과 참여 부탁드립니다.\n라이브 방송은 퍼플(Purple)에서 진행되며, 유튜브에 동시 송출됩니다.\n퍼플 드롭스와 경품 이벤트가 준비되어 있으니\n퍼플 라이브를 통한 시청을 권장드립니다.\n방송 일정: 12월 15일 화요일 19시 30분",
+        "analysis": "보상 또는 쿠폰 관련 안내가 포함되어 있어 수령 기한과 대상 조건을 확인하는 것이 좋습니다.\n진행 기간과 참여 조건이 있는 이벤트·시즌 안내가 포함되어 있습니다.\n운영 정책이나 오류 수정 안내가 포함되어 있으니 세부 항목과 원문을 함께 확인해 주세요.\n정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "12월 15일 <AION2 크리스마스 선물 대방출! 특집 방송>이 진행됩니다.\n곧 찾아올 크리스마스를 맞이해 데바님들을 위한 다양한 선물을 준비했으니 많은 관심과 참여 부탁드립니다.\n라이브 방송은 퍼플(Purple)에서 진행되며, 유튜브에 동시 송출됩니다.",
+            "importantDetails": [
+              "12월 15일 <AION2 크리스마스 선물 대방출! 특집 방송>이 진행됩니다."
+            ]
+          },
+          {
+            "heading": "방송 안내",
+            "summary": "방송 일정: 12월 15일 화요일 19시 30분",
+            "importantDetails": [
+              "방송 일정: 12월 15일 화요일 19시 30분"
+            ]
+          },
+          {
+            "heading": "시청 시 유의사항",
+            "summary": "퍼플 라이브는 AION2 계정 및 캐릭터를 보유해야 입장 가능합니다.\n퍼플 런처를 통해 시청하실 경우, 퍼플 런처에서 사용하실 AION2 캐릭터 프로필을 선택해야 정상적으로 참여 가능합니다. [가이드 링크]\n방송 시작 전 미리 입장 시 방송이 송출되지 않습니다.",
+            "importantDetails": [
+              "퍼플 라이브는 AION2 계정 및 캐릭터를 보유해야 입장 가능합니다.",
+              "퍼플 런처를 통해 시청하실 경우, 퍼플 런처에서 사용하실 AION2 캐릭터 프로필을 선택해야 정상적으로 참여 가능합니다. [가이드 링크]"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "12월 15일 <AION2 크리스마스 선물 대방출! 특집 방송>이 진행됩니다.",
+          "방송 일정: 12월 15일 화요일 19시 30분",
+          "퍼플 라이브는 AION2 계정 및 캐릭터를 보유해야 입장 가능합니다.",
+          "퍼플 런처를 통해 시청하실 경우, 퍼플 런처에서 사용하실 AION2 캐릭터 프로필을 선택해야 정상적으로 참여 가능합니다. [가이드 링크]"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "notice-6b1ba6784e6662e14249eddf",
         "sourceKey": "notice",
