@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "dokkaebi-world": {
     "lastPatchDate": "2026. 12. 15.",
-    "crawledAt": "2026-12-17T02:25:48.361Z",
+    "crawledAt": "2026-12-17T09:50:27.226Z",
     "sinceDate": "2026-11-24",
     "sources": [
       {
@@ -220,6 +220,66 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
     },
     "newsItems": [
       {
+        "id": "dokkaebi-event-1240678",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "event",
+        "category": "이벤트",
+        "source": "도깨비의 세계 공식 이벤트",
+        "title": "눈싸움 대전 즐기고 선물도 받아 가세요! (~12/22 23:59)",
+        "excerpt": "' 차원이 다른 도트 세상, 도깨비의세계 ' CM몽련입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=event&id=1240678",
+        "postedAt": "2026-12-17T07:30:10+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 17.",
+        "meta": "2026. 12. 17. 게시",
+        "summary": "' 차원이 다른 도트 세상, 도깨비의세계 ' CM몽련입니다.\n12월 16일(수) 업데이트로 추가된 신규 캠페인, 8vs8 눈싸움 대전!\n열심히 눈덩이를 모으고 상대 팀을 맞히기 위해 집중하다 보면 시간 가는 줄 모르게 돼요~\n8vs8 눈싸움 대전을 플레이하고 계신 화면을 스크린샷 촬영하여 인증해 주시면\n승패결과와 관계없이 추첨을 통해 선물을 드립니다!\n아직 플레이해 보지 않으셨거나 콘텐츠에 대한 자세한 내용이 궁금하시다면",
+        "analysis": "보상·선물 또는 쿠폰 안내가 포함되어 있어 우편 수령 기한과 참여 조건을 꼭 확인해 주세요.\n신규 콘텐츠나 밸런스·시스템 변경 사항이 포함되어 있으므로 플레이 전 주요 변경 항목을 확인해 주세요.\n진행 기간과 참여 조건이 있는 공식 이벤트·방송 안내가 포함되어 있습니다.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "이벤트 주요 안내",
+            "summary": "' 차원이 다른 도트 세상, 도깨비의세계 ' CM몽련입니다.\n12월 16일(수) 업데이트로 추가된 신규 캠페인, 8vs8 눈싸움 대전!\n열심히 눈덩이를 모으고 상대 팀을 맞히기 위해 집중하다 보면 시간 가는 줄 모르게 돼요~",
+            "importantDetails": [
+              "12월 16일(수) 업데이트로 추가된 신규 캠페인, 8vs8 눈싸움 대전!",
+              "8vs8 눈싸움 대전을 플레이하고 계신 화면을 스크린샷 촬영하여 인증해 주시면",
+              "승패결과와 관계없이 추첨을 통해 선물을 드립니다!",
+              "[ 게임 가이드 - 8vs8 눈싸움 대전 ] 바로가기",
+              "🎉 눈싸움 대전 즐기고 선물도 받아 가세요!",
+              "⁘ 이벤트 기간",
+              "12월 17일(목) ~ 12월 22일(화) 23:59",
+              "1. 화면 우측 상단의 메뉴에서 [캠페인] → [8vs8 눈싸움 대전] 탭을 확인해 주세요.",
+              "2. 눈싸움이 진행되고 있는 화면을 촬영한 스크린샷을 [도깨비 화첩]에 등록 해 주세요.",
+              "⁘ 이벤트 선물(추첨)"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "title": "눈싸움 대전 즐기고 선물도 받아 가세요! (~12/22 23",
+            "type": "reward-deadline",
+            "startAt": "",
+            "endAt": "2026-12-22T23:59",
+            "deadlineAt": "",
+            "conditions": [],
+            "reward": "눈싸움 대전 즐기고 선물도 받아 가세요! (~12/22 23:59)",
+            "details": "눈싸움 대전 즐기고 선물도 받아 가세요! (~12/22 23:59)"
+          }
+        ],
+        "keyPoints": [
+          "12월 16일(수) 업데이트로 추가된 신규 캠페인, 8vs8 눈싸움 대전!",
+          "8vs8 눈싸움 대전을 플레이하고 계신 화면을 스크린샷 촬영하여 인증해 주시면",
+          "승패결과와 관계없이 추첨을 통해 선물을 드립니다!",
+          "[ 게임 가이드 - 8vs8 눈싸움 대전 ] 바로가기",
+          "🎉 눈싸움 대전 즐기고 선물도 받아 가세요!",
+          "⁘ 이벤트 기간",
+          "12월 17일(목) ~ 12월 22일(화) 23:59",
+          "1. 화면 우측 상단의 메뉴에서 [캠페인] → [8vs8 눈싸움 대전] 탭을 확인해 주세요.",
+          "2. 눈싸움이 진행되고 있는 화면을 촬영한 스크린샷을 [도깨비 화첩]에 등록 해 주세요.",
+          "⁘ 이벤트 선물(추첨)"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
+      {
         "id": "dokkaebi-notice-1240435",
         "gameId": "dokkaebi-world",
         "sourceKey": "notice",
@@ -423,7 +483,7 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
         "sourceKey": "notice",
         "category": "공지",
         "source": "도깨비의 세계 공식 공지",
-        "title": "[내용추가] 12월 17일(목) 임시 점검 안내",
+        "title": "[완료][내용추가] 12월 17일(목) 임시 점검 안내",
         "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
         "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1240106",
         "postedAt": "2026-12-16T16:03:35+09:00",
@@ -554,14 +614,14 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
         ],
         "events": [
           {
-            "title": "[내용추가] 12월 17일(목) 임시 점검 안내",
+            "title": "[완료][내용추가] 12월 17일(목) 임시 점검 안내",
             "type": "other",
             "startAt": "2026-12-17",
             "endAt": "",
             "deadlineAt": "",
             "conditions": [],
             "reward": "",
-            "details": "[내용추가] 12월 17일(목) 임시 점검 안내"
+            "details": "[완료][내용추가] 12월 17일(목) 임시 점검 안내"
           },
           {
             "title": "12월 17일(목) 임시 점검이 진행됩니다.",
