@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "dokkaebi-world": {
     "lastPatchDate": "2026. 12. 15.",
-    "crawledAt": "2026-12-17T09:50:27.226Z",
+    "crawledAt": "2026-12-18T06:35:54.286Z",
     "sinceDate": "2026-11-24",
     "sources": [
       {
@@ -219,6 +219,41 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "dokkaebi-notice-1241024",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "쇼케이스 티저 영상 공개 및 사전예약 안내",
+        "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1241024",
+        "postedAt": "2026-12-18T03:38:55+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 18.",
+        "meta": "2026. 12. 18. 게시",
+        "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n도깨비의세계 쇼케이스 티저 영상이 공개되었습니다!\n12월 24일(목) 16:30 쇼케이스에 앞서,\nⓘ 본 영상은 도깨비의세계 공식 유튜브 채널 에서도 시청할 수 있습니다.\n다양한 소식과 상세 내용은 12월 24일(목) 16:30 에 진행되는 쇼케이스에서 공개될 예정이니,\n또한 도깨비의세계 정식 출시 100일을 맞아 사전예약 도 진행될 예정입니다.",
+        "analysis": "도깨비의 세계 공식 포럼 원문에서 핵심 문장과 세부 항목을 자동 추출해 정리했습니다.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n도깨비의세계 쇼케이스 티저 영상이 공개되었습니다!\n12월 24일(목) 16:30 쇼케이스에 앞서,",
+            "importantDetails": [
+              "12월 24일(목) 16:30 쇼케이스에 앞서,",
+              "다양한 소식과 상세 내용은 12월 24일(목) 16:30 에 진행되는 쇼케이스에서 공개될 예정이니,",
+              "또한 도깨비의세계 정식 출시 100일을 맞아 사전예약 도 진행될 예정입니다."
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "12월 24일(목) 16:30 쇼케이스에 앞서,",
+          "다양한 소식과 상세 내용은 12월 24일(목) 16:30 에 진행되는 쇼케이스에서 공개될 예정이니,",
+          "또한 도깨비의세계 정식 출시 100일을 맞아 사전예약 도 진행될 예정입니다."
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "dokkaebi-event-1240678",
         "gameId": "dokkaebi-world",
