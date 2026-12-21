@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "dokkaebi-world": {
     "lastPatchDate": "2026. 12. 15.",
-    "crawledAt": "2026-12-20T22:24:05.468Z",
+    "crawledAt": "2026-12-21T18:57:34.551Z",
     "sinceDate": "2026-11-24",
     "sources": [
       {
@@ -219,6 +219,71 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "dokkaebi-notice-1242078",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "<52차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내",
+        "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1242078",
+        "postedAt": "2026-12-21T09:08:04+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 21.",
+        "meta": "2026. 12. 21. 게시",
+        "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n비정상적인 게임 진행을 한 계정에 대한 조사를 진행하였으며,\n확인된 내용에 따라 계정 영구 제재 및 보호 조치 를 진행하였습니다.\n도깨비의세계를 영리 목적으로 조직적, 집단적인 이용 또는 이를 시도하는 행위는\n정상적으로 게임을 즐기시는 도사님들께 피해를 주고, 게임 내 이용 질서를 저해할 수 있습니다.\n앞으로도 관련 행위에 대한 모니터링과 조사를 지속하고,",
+        "analysis": "운영 정책이나 제재·오류 수정 안내가 포함되어 있으니 세부 항목을 확인해 주세요.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n비정상적인 게임 진행을 한 계정에 대한 조사를 진행하였으며,\n확인된 내용에 따라 계정 영구 제재 및 보호 조치 를 진행하였습니다.",
+            "importantDetails": [
+              "📢 <52차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내"
+            ]
+          },
+          {
+            "heading": "1. 조치일",
+            "summary": "2026년 12월 21일(월)",
+            "importantDetails": [
+              "2026년 12월 21일(월)"
+            ]
+          },
+          {
+            "heading": "2. 조치 내용",
+            "summary": "영구 제재: 2,199개\n보호 조치: 6,448개",
+            "importantDetails": [
+              "영구 제재: 2,199개",
+              "보호 조치: 6,448개"
+            ]
+          },
+          {
+            "heading": "3. 조치 사유",
+            "summary": "[카카오게임즈 운영정책 위반]\n⁘ 제재 및 보호 조치 내역\n| 비정상적인 게임 진행",
+            "importantDetails": [
+              "[카카오게임즈 운영정책 위반]",
+              "⁘ 제재 및 보호 조치 내역",
+              "| 비정상적인 게임 진행",
+              "계정 보호 조치",
+              "| 도용 및 해킹 방지를 위한 임시 잠금"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "📢 <52차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내",
+          "2026년 12월 21일(월)",
+          "영구 제재: 2,199개",
+          "보호 조치: 6,448개",
+          "[카카오게임즈 운영정책 위반]",
+          "⁘ 제재 및 보호 조치 내역",
+          "| 비정상적인 게임 진행",
+          "계정 보호 조치",
+          "| 도용 및 해킹 방지를 위한 임시 잠금"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "dokkaebi-event-1241775",
         "gameId": "dokkaebi-world",
