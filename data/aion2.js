@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "aion2": {
     "lastPatchDate": "2026. 12. 16.",
-    "crawledAt": "2026-12-18T06:35:53.070Z",
+    "crawledAt": "2026-12-21T02:04:52.183Z",
     "sinceDate": "2026-11-18",
     "sources": [
       {
@@ -157,6 +157,56 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "notice-6b28849c792f576aeb6564aa",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "아이온2 공식 공지",
+        "title": "[안내] KT 휴대폰 결제서비스 일시 중단 안내",
+        "excerpt": "KT 측 휴대폰 결제시스템 작업으로 인해 KT 휴대폰 결제가 일시 중단될 예정으로 다음과 같이 안내드립니다.",
+        "url": "https://aion2.plaync.com/ko-kr/board/notice/view?articleId=6b28849c792f576aeb6564aa",
+        "postedAt": "2026-12-21T01:45:00.783Z",
+        "updatedAt": "2026-12-21T01:45:38.276Z",
+        "date": "2026. 12. 21.",
+        "meta": "2026. 12. 21. 게시",
+        "summary": "KT 측 휴대폰 결제시스템 작업으로 인해 KT 휴대폰 결제가 일시 중단될 예정으로 다음과 같이 안내드립니다.\n작업 진행 상황에 따라 종료 시간이 변경될 수 있습니다.\n상기 작업 시간 동안은 KT 휴대폰 결제 이용이 불가능하므로 고객님께서는 참고 부탁드립니다.\n타 통신사 휴대폰 결제 서비스는 정상 이용 가능합니다.\n보다 안정적인 결제서비스 제공을 위해 최선을 다하겠습니다.",
+        "analysis": "공식 게시물 본문에서 핵심 문장과 세부 항목을 자동 추출해 정리했습니다.\n정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "KT 측 휴대폰 결제시스템 작업으로 인해 KT 휴대폰 결제가 일시 중단될 예정으로 다음과 같이 안내드립니다.",
+            "importantDetails": [
+              "KT 측 휴대폰 결제시스템 작업으로 인해 KT 휴대폰 결제가 일시 중단될 예정으로 다음과 같이 안내드립니다."
+            ]
+          },
+          {
+            "heading": "작업 기간 : 2026년 12월 22일 (화) 00:00 ~ 06:00 (6시간)",
+            "summary": "작업 진행 상황에 따라 종료 시간이 변경될 수 있습니다.",
+            "importantDetails": [
+              "작업 진행 상황에 따라 종료 시간이 변경될 수 있습니다."
+            ]
+          },
+          {
+            "heading": "작업 내역 : KT 측 휴대폰결제 시스템 작업",
+            "summary": "상기 작업 시간 동안은 KT 휴대폰 결제 이용이 불가능하므로 고객님께서는 참고 부탁드립니다.\n타 통신사 휴대폰 결제 서비스는 정상 이용 가능합니다.\n보다 안정적인 결제서비스 제공을 위해 최선을 다하겠습니다.",
+            "importantDetails": [
+              "상기 작업 시간 동안은 KT 휴대폰 결제 이용이 불가능하므로 고객님께서는 참고 부탁드립니다.",
+              "타 통신사 휴대폰 결제 서비스는 정상 이용 가능합니다.",
+              "보다 안정적인 결제서비스 제공을 위해 최선을 다하겠습니다."
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "KT 측 휴대폰 결제시스템 작업으로 인해 KT 휴대폰 결제가 일시 중단될 예정으로 다음과 같이 안내드립니다.",
+          "작업 진행 상황에 따라 종료 시간이 변경될 수 있습니다.",
+          "상기 작업 시간 동안은 KT 휴대폰 결제 이용이 불가능하므로 고객님께서는 참고 부탁드립니다.",
+          "타 통신사 휴대폰 결제 서비스는 정상 이용 가능합니다.",
+          "보다 안정적인 결제서비스 제공을 위해 최선을 다하겠습니다."
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "notice-6b24bb781252642c842ded10",
         "sourceKey": "notice",
