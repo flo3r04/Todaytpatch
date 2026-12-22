@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "aion2": {
     "lastPatchDate": "2026. 12. 16.",
-    "crawledAt": "2026-12-21T18:57:33.873Z",
+    "crawledAt": "2026-12-22T16:46:39.086Z",
     "sinceDate": "2026-11-18",
     "sources": [
       {
@@ -157,6 +157,121 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "cm-story-6b2a6640792f576aeb656525",
+        "sourceKey": "cm-story",
+        "category": "CM 아지트",
+        "source": "아이온2 공식 CM 아지트",
+        "title": "AION2 12월 4주차 업데이트 뉴스 (수정 12/22 22:35)",
+        "excerpt": "추가 개선 사항에 ‘성흔’ 유효기간 삭제 내용이 추가되었습니다.",
+        "url": "https://aion2.plaync.com/ko-kr/board/cm_story/view?articleId=6b2a6640792f576aeb656525",
+        "postedAt": "2026-12-22T12:30:00.001Z",
+        "updatedAt": "2026-12-22T13:36:37.935Z",
+        "date": "2026. 12. 22.",
+        "meta": "2026. 12. 22. 게시",
+        "summary": "추가 개선 사항에 ‘성흔’ 유효기간 삭제 내용이 추가되었습니다.",
+        "analysis": "게임 콘텐츠나 시스템 변경 사항이 포함되어 있으므로 플레이 전 주요 변경 항목을 확인해 주세요.\n운영 정책이나 오류 수정 안내가 포함되어 있으니 세부 항목과 원문을 함께 확인해 주세요.\n정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "수정 사항",
+            "summary": "추가 개선 사항에 ‘성흔’ 유효기간 삭제 내용이 추가되었습니다.",
+            "importantDetails": [
+              "추가 개선 사항에 ‘성흔’ 유효기간 삭제 내용이 추가되었습니다."
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "추가 개선 사항에 ‘성흔’ 유효기간 삭제 내용이 추가되었습니다."
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
+      {
+        "id": "cm-story-6b2a6640792f576aeb656523",
+        "sourceKey": "cm-story",
+        "category": "CM 아지트",
+        "source": "아이온2 공식 CM 아지트",
+        "title": "[안내] 챕터1 두 번째 이야기 4차 서버 매칭",
+        "excerpt": "챕터1 두 번째 이야기 4차 서버 매칭",
+        "url": "https://aion2.plaync.com/ko-kr/board/cm_story/view?articleId=6b2a6640792f576aeb656523",
+        "postedAt": "2026-12-22T12:30:00.001Z",
+        "updatedAt": "2026-12-22T12:30:19.132Z",
+        "date": "2026. 12. 22.",
+        "meta": "2026. 12. 22. 게시",
+        "summary": "챕터1 두 번째 이야기 4차 서버 매칭",
+        "analysis": "공식 게시물 본문에서 핵심 문장과 세부 항목을 자동 추출해 정리했습니다.\n정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "CM 아지트 핵심 내용",
+            "summary": "[안내] 챕터1 두 번째 이야기 4차 서버 매칭",
+            "importantDetails": [
+              "[안내] 챕터1 두 번째 이야기 4차 서버 매칭"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "[안내] 챕터1 두 번째 이야기 4차 서버 매칭"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
+      {
+        "id": "notice-6b2a58305afb13981351835d",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "아이온2 공식 공지",
+        "title": "[안내] 12/23(수) AION2 정기점검 안내",
+        "excerpt": "12/23(수) 게임 업데이트를 위한 정기점검이 진행될 예정입니다.",
+        "url": "https://aion2.plaync.com/ko-kr/board/notice/view?articleId=6b2a58305afb13981351835d",
+        "postedAt": "2026-12-22T11:00:00.555Z",
+        "updatedAt": "2026-12-22T11:00:25.302Z",
+        "date": "2026. 12. 22.",
+        "meta": "2026. 12. 22. 게시",
+        "summary": "12/23(수) 게임 업데이트를 위한 정기점검이 진행될 예정입니다.\n점검 시간 동안에는 AION2 게임 이용이 제한됩니다.\n점검이 시작되기 전 캐릭터를 안전한 곳으로 이동시킨 뒤 접속을 종료해주시기 바랍니다.",
+        "analysis": "점검 시간 동안 게임 접속 및 일부 서비스 이용이 제한될 수 있으므로 점검 일정을 미리 확인해 주세요.\n게임 콘텐츠나 시스템 변경 사항이 포함되어 있으므로 플레이 전 주요 변경 항목을 확인해 주세요.\n정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "12/23(수) 게임 업데이트를 위한 정기점검이 진행될 예정입니다.\n점검 시간 동안에는 AION2 게임 이용이 제한됩니다.\n점검이 시작되기 전 캐릭터를 안전한 곳으로 이동시킨 뒤 접속을 종료해주시기 바랍니다.",
+            "importantDetails": [
+              "12/23(수) 게임 업데이트를 위한 정기점검이 진행될 예정입니다.",
+              "점검 시간 동안에는 AION2 게임 이용이 제한됩니다.",
+              "점검이 시작되기 전 캐릭터를 안전한 곳으로 이동시킨 뒤 접속을 종료해주시기 바랍니다."
+            ]
+          }
+        ],
+        "events": [
+          {
+            "title": "12/23(수) 게임 업데이트를 위한 정기점검이 진행될 예정입니다.",
+            "type": "other",
+            "startAt": "2026-12-23",
+            "endAt": "",
+            "deadlineAt": "",
+            "conditions": [],
+            "reward": "",
+            "details": "12/23(수) 게임 업데이트를 위한 정기점검이 진행될 예정입니다."
+          },
+          {
+            "title": "점검 일시",
+            "type": "other",
+            "startAt": "2026-12-23T04:30",
+            "endAt": "",
+            "deadlineAt": "",
+            "conditions": [],
+            "reward": "",
+            "details": "■ 점검 일시: 12/23 04:30 ~ 09:30 (5시간)"
+          }
+        ],
+        "keyPoints": [
+          "12/23(수) 게임 업데이트를 위한 정기점검이 진행될 예정입니다.",
+          "점검 시간 동안에는 AION2 게임 이용이 제한됩니다.",
+          "점검이 시작되기 전 캐릭터를 안전한 곳으로 이동시킨 뒤 접속을 종료해주시기 바랍니다."
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "notice-6b28dc805afb1398135182ec",
         "sourceKey": "notice",
