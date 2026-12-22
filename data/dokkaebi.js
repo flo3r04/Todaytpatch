@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "dokkaebi-world": {
     "lastPatchDate": "2026. 12. 15.",
-    "crawledAt": "2026-12-22T16:46:40.224Z",
+    "crawledAt": "2026-12-22T21:57:57.968Z",
     "sinceDate": "2026-11-24",
     "sources": [
       {
@@ -759,7 +759,7 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
         "sourceKey": "event",
         "category": "이벤트",
         "source": "도깨비의 세계 공식 이벤트",
-        "title": "눈싸움 대전 즐기고 선물도 받아 가세요! (~12/22 23:59)",
+        "title": "[기간연장] 눈싸움 대전 즐기고 선물도 받아 가세요! (~12/29 23:59)",
         "excerpt": "' 차원이 다른 도트 세상, 도깨비의세계 ' CM몽련입니다.",
         "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=event&id=1240678",
         "postedAt": "2026-12-17T07:30:10+09:00",
@@ -779,7 +779,7 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
               "[ 게임 가이드 - 8vs8 눈싸움 대전 ] 바로가기",
               "🎉 눈싸움 대전 즐기고 선물도 받아 가세요!",
               "⁘ 이벤트 기간",
-              "12월 17일(목) ~ 12월 22일(화) 23:59",
+              "12월 17일(목) ~ 12월 22일(화) 12월 29일(화) 23:59",
               "1. 화면 우측 상단의 메뉴에서 [캠페인] → [8vs8 눈싸움 대전] 탭을 확인해 주세요.",
               "2. 눈싸움이 진행되고 있는 화면을 촬영한 스크린샷을 [도깨비 화첩]에 등록 해 주세요.",
               "⁘ 이벤트 선물(추첨)"
@@ -788,14 +788,14 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
         ],
         "events": [
           {
-            "title": "눈싸움 대전 즐기고 선물도 받아 가세요! (~12/22 23",
+            "title": "[기간연장] 눈싸움 대전 즐기고 선물도 받아 가세요! (~12/29 23",
             "type": "reward-deadline",
             "startAt": "",
-            "endAt": "2026-12-22T23:59",
+            "endAt": "2026-12-29T23:59",
             "deadlineAt": "",
             "conditions": [],
-            "reward": "눈싸움 대전 즐기고 선물도 받아 가세요! (~12/22 23:59)",
-            "details": "눈싸움 대전 즐기고 선물도 받아 가세요! (~12/22 23:59)"
+            "reward": "[기간연장] 눈싸움 대전 즐기고 선물도 받아 가세요! (~12/29 23:59)",
+            "details": "[기간연장] 눈싸움 대전 즐기고 선물도 받아 가세요! (~12/29 23:59)"
           }
         ],
         "keyPoints": [
@@ -805,7 +805,7 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
           "[ 게임 가이드 - 8vs8 눈싸움 대전 ] 바로가기",
           "🎉 눈싸움 대전 즐기고 선물도 받아 가세요!",
           "⁘ 이벤트 기간",
-          "12월 17일(목) ~ 12월 22일(화) 23:59",
+          "12월 17일(목) ~ 12월 22일(화) 12월 29일(화) 23:59",
           "1. 화면 우측 상단의 메뉴에서 [캠페인] → [8vs8 눈싸움 대전] 탭을 확인해 주세요.",
           "2. 눈싸움이 진행되고 있는 화면을 촬영한 스크린샷을 [도깨비 화첩]에 등록 해 주세요.",
           "⁘ 이벤트 선물(추첨)"
