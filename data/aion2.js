@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "aion2": {
     "lastPatchDate": "2026. 12. 23.",
-    "crawledAt": "2026-12-23T09:59:27.433Z",
+    "crawledAt": "2026-12-23T17:17:15.484Z",
     "sinceDate": "2026-11-18",
     "sources": [
       {
@@ -157,6 +157,48 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "notice-6b2ba08c792f576aeb6565c6",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "아이온2 공식 공지",
+        "title": "[안내] PC방 프리미엄 혜택 안내",
+        "excerpt": "AION2 PC방 프리미엄 혜택에 대해서 안내 드립니다.",
+        "url": "https://aion2.plaync.com/ko-kr/board/notice/view?articleId=6b2ba08c792f576aeb6565c6",
+        "postedAt": "2026-12-23T10:21:00.745Z",
+        "updatedAt": "2026-12-23T10:22:54.090Z",
+        "date": "2026. 12. 23.",
+        "meta": "2026. 12. 23. 게시",
+        "summary": "AION2 PC방 프리미엄 혜택에 대해서 안내 드립니다.\n상세한 내용은 하단을 참고 부탁드립니다.\nNC Family ZONE 가맹 PC방에서 “PC방 프리미엄 혜택” 버프가 제공됩니다.\n혜택은 “멤버십 상품 구독” 상태에서만 적용됩니다.\nPC방 프리미엄 혜택\n| -공격력 +5, 방어력 +20, 키나 획득량 증가 +5%",
+        "analysis": "공식 게시물 본문에서 핵심 문장과 세부 항목을 자동 추출해 정리했습니다.\n정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "AION2 PC방 프리미엄 혜택에 대해서 안내 드립니다.\n상세한 내용은 하단을 참고 부탁드립니다.",
+            "importantDetails": [
+              "AION2 PC방 프리미엄 혜택에 대해서 안내 드립니다."
+            ]
+          },
+          {
+            "heading": "AION2 1주년 PC방 프리미엄 혜택 안내",
+            "summary": "NC Family ZONE 가맹 PC방에서 “PC방 프리미엄 혜택” 버프가 제공됩니다.\n혜택은 “멤버십 상품 구독” 상태에서만 적용됩니다.\nPC방 프리미엄 혜택",
+            "importantDetails": [
+              "| -공격력 +5, 방어력 +20, 키나 획득량 증가 +5%",
+              "멤버십 구독 후 원정 또는 초월 2종 (가라앉은 생명의 신전, 노이란의 숨겨진 유산)클리어 시 오드 에너지 큐브 개봉 횟수 +1",
+              "혜택을 적용받아 오드 에너지 큐브 3회 개봉 시, 기존 플레이 횟수와 동일하게 카운팅"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "AION2 PC방 프리미엄 혜택에 대해서 안내 드립니다.",
+          "| -공격력 +5, 방어력 +20, 키나 획득량 증가 +5%",
+          "멤버십 구독 후 원정 또는 초월 2종 (가라앉은 생명의 신전, 노이란의 숨겨진 유산)클리어 시 오드 에너지 큐브 개봉 횟수 +1",
+          "혜택을 적용받아 오드 에너지 큐브 3회 개봉 시, 기존 플레이 횟수와 동일하게 카운팅"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "notice-6b2b9498792f576aeb6565c3",
         "sourceKey": "notice",
