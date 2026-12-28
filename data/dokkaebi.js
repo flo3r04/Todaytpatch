@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "dokkaebi-world": {
     "lastPatchDate": "2026. 12. 22.",
-    "crawledAt": "2026-12-26T20:54:14.891Z",
+    "crawledAt": "2026-12-28T17:49:21.612Z",
     "sinceDate": "2026-11-24",
     "sources": [
       {
@@ -220,12 +220,77 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
     },
     "newsItems": [
       {
+        "id": "dokkaebi-notice-1244535",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "<53차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내",
+        "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1244535",
+        "postedAt": "2026-12-28T08:12:36+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 28.",
+        "meta": "2026. 12. 28. 게시",
+        "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n비정상적인 게임 진행을 한 계정에 대한 조사를 진행하였으며,\n확인된 내용에 따라 계정 영구 제재 및 보호 조치 를 진행하였습니다.\n도깨비의세계를 영리 목적으로 조직적, 집단적인 이용 또는 이를 시도하는 행위는\n정상적으로 게임을 즐기시는 도사님들께 피해를 주고, 게임 내 이용 질서를 저해할 수 있습니다.\n앞으로도 관련 행위에 대한 모니터링과 조사를 지속하고,",
+        "analysis": "운영 정책이나 제재·오류 수정 안내가 포함되어 있으니 세부 항목을 확인해 주세요.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n비정상적인 게임 진행을 한 계정에 대한 조사를 진행하였으며,\n확인된 내용에 따라 계정 영구 제재 및 보호 조치 를 진행하였습니다.",
+            "importantDetails": [
+              "📢 <53차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내"
+            ]
+          },
+          {
+            "heading": "1. 조치일",
+            "summary": "2026년 12월 28일(월)",
+            "importantDetails": [
+              "2026년 12월 28일(월)"
+            ]
+          },
+          {
+            "heading": "2. 조치 내용",
+            "summary": "영구 제재: 3,299개\n보호 조치: 4,592개",
+            "importantDetails": [
+              "영구 제재: 3,299개",
+              "보호 조치: 4,592개"
+            ]
+          },
+          {
+            "heading": "3. 조치 사유",
+            "summary": "[카카오게임즈 운영정책 위반]\n⁘ 제재 및 보호 조치 내역\n| 비정상적인 게임 진행",
+            "importantDetails": [
+              "[카카오게임즈 운영정책 위반]",
+              "⁘ 제재 및 보호 조치 내역",
+              "| 비정상적인 게임 진행",
+              "계정 보호 조치",
+              "| 도용 및 해킹 방지를 위한 임시 잠금"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "📢 <53차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내",
+          "2026년 12월 28일(월)",
+          "영구 제재: 3,299개",
+          "보호 조치: 4,592개",
+          "[카카오게임즈 운영정책 위반]",
+          "⁘ 제재 및 보호 조치 내역",
+          "| 비정상적인 게임 진행",
+          "계정 보호 조치",
+          "| 도용 및 해킹 방지를 위한 임시 잠금"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
+      {
         "id": "dokkaebi-notice-1243612",
         "gameId": "dokkaebi-world",
         "sourceKey": "notice",
         "category": "공지",
         "source": "도깨비의 세계 공식 공지",
-        "title": "[내용수정] 비경 소탕 기능 추가 및 무기 변경권 판매 중단 관련 사전 안내",
+        "title": "[내용수정] 비경 소탕 추가, 무기 변경권 판매 및 심처 중단 관련 사전 안내",
         "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
         "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1243612",
         "postedAt": "2026-12-24T10:35:09+09:00",
@@ -248,7 +313,7 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
               "낙화의 전장 심처 운영 중단 관련 내용이 추가되었습니다.",
               "⁘ 12월 26일(토) 17:45 내용 수정",
               "비경 탐험 환급 기준 관련 내용이 추가되었습니다.",
-              "📢 비경 소탕 기능 추가 및 무기 변경권 판매 중단 관련 사전 안내"
+              "📢 비경 소탕 추가, 무기 변경권 판매 및 심처 중단 관련 사전 안내"
             ]
           },
           {
@@ -300,7 +365,7 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
           "낙화의 전장 심처 운영 중단 관련 내용이 추가되었습니다.",
           "⁘ 12월 26일(토) 17:45 내용 수정",
           "비경 탐험 환급 기준 관련 내용이 추가되었습니다.",
-          "📢 비경 소탕 기능 추가 및 무기 변경권 판매 중단 관련 사전 안내",
+          "📢 비경 소탕 추가, 무기 변경권 판매 및 심처 중단 관련 사전 안내",
           "집계 기간: 정식 서비스 오픈 ~ 2027년 1월 6일(수) 00:00 이전",
           "집계 대상: 비경 충전부 또는 영석을 통해 비경 탐험 시간을 충전한 횟수",
           "환급 기준: 누적 충전 횟수 10회당 비경 충전부 1개 지급",
