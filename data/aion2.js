@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "aion2": {
     "lastPatchDate": "2026. 12. 30.",
-    "crawledAt": "2026-12-30T06:27:09.707Z",
+    "crawledAt": "2026-12-30T21:24:11.999Z",
     "sinceDate": "2026-11-18",
     "sources": [
       {
@@ -157,6 +157,75 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "notice-6b34abf0792f576aeb65673a",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "아이온2 공식 공지",
+        "title": "[당첨자 안내] AION2 1주년 기념 PC방 이벤트 경품 당첨자",
+        "excerpt": "'AION2 1주년 기념 PC방 이벤트'에 함께해 주신 모든 데바 여러분께 감사드립니다.",
+        "url": "https://aion2.plaync.com/ko-kr/board/notice/view?articleId=6b34abf0792f576aeb65673a",
+        "postedAt": "2026-12-30T07:00:00.645Z",
+        "updatedAt": "2026-12-30T07:00:18.725Z",
+        "date": "2026. 12. 30.",
+        "meta": "2026. 12. 30. 게시",
+        "summary": "'AION2 1주년 기념 PC방 이벤트'에 함께해 주신 모든 데바 여러분께 감사드립니다.\n당첨되신 모든 데바님들 진심으로 축하드립니다.\n[AION2 1주년 기념 PC방 이벤트] 경품에 당첨되신 분들은 당첨된 계정으로 로그인하신 후, 정해진 수집 기간 내에 아래 '바로가기 링크'를 통해 경품 지급에 필요한 정보를 입력해 주시기 바랍니다.\n| 당첨 확인 및 개인정보 입력\n| AION2 장패드\n| 하얀토끼 장패드",
+        "analysis": "보상 또는 쿠폰 관련 안내가 포함되어 있어 수령 기한과 대상 조건을 확인하는 것이 좋습니다.\n진행 기간과 참여 조건이 있는 이벤트·시즌 안내가 포함되어 있습니다.\n정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'AION2 1주년 기념 PC방 이벤트'에 함께해 주신 모든 데바 여러분께 감사드립니다.\n당첨되신 모든 데바님들 진심으로 축하드립니다.\n[AION2 1주년 기념 PC방 이벤트] 경품에 당첨되신 분들은 당첨된 계정으로 로그인하신 후, 정해진 수집 기간 내에 아래 '바로가기 링크'를 통해 경품 지급에 필요한 정보를 입력해 주시기 바랍니다.",
+            "importantDetails": [
+              "'AION2 1주년 기념 PC방 이벤트'에 함께해 주신 모든 데바 여러분께 감사드립니다.",
+              "[AION2 1주년 기념 PC방 이벤트] 경품에 당첨되신 분들은 당첨된 계정으로 로그인하신 후, 정해진 수집 기간 내에 아래 '바로가기 링크'를 통해 경품 지급에 필요한 정보를 입력해 주시기 바랍니다."
+            ]
+          },
+          {
+            "heading": "이벤트 당첨자 안내",
+            "summary": "| 당첨 확인 및 개인정보 입력\nPC방 접속\n| AION2 장패드",
+            "importantDetails": [
+              "| AION2 장패드",
+              "| GIGABYTE RTX 5060",
+              "Razer BlackWidow V3 KR (황축)"
+            ]
+          },
+          {
+            "heading": "주의 사항",
+            "summary": "정보 입력 기간: 2027년 1월 10일 (일) 23시 59분까지\n정해진 기간 내 개인정보를 입력하지 않을 경우, 당첨이 취소될 수 있습니다.\n본 이벤트는 AION2 이벤트규약 을 따릅니다.",
+            "importantDetails": [
+              "정보 입력 기간: 2027년 1월 10일 (일) 23시 59분까지",
+              "정해진 기간 내 개인정보를 입력하지 않을 경우, 당첨이 취소될 수 있습니다.",
+              "본 이벤트는 AION2 이벤트규약 을 따릅니다.",
+              "경품, 일정, 운영 방식은 사정에 따라 변경될 수 있으며, 변경 시 공식 홈페이지로 안내드립니다."
+            ]
+          }
+        ],
+        "events": [
+          {
+            "title": "정보 입력 기간",
+            "type": "other",
+            "startAt": "",
+            "endAt": "2027-01-10T23:59",
+            "deadlineAt": "",
+            "conditions": [],
+            "reward": "",
+            "details": "• 정보 입력 기간: 2027년 1월 10일 (일) 23시 59분까지"
+          }
+        ],
+        "keyPoints": [
+          "'AION2 1주년 기념 PC방 이벤트'에 함께해 주신 모든 데바 여러분께 감사드립니다.",
+          "[AION2 1주년 기념 PC방 이벤트] 경품에 당첨되신 분들은 당첨된 계정으로 로그인하신 후, 정해진 수집 기간 내에 아래 '바로가기 링크'를 통해 경품 지급에 필요한 정보를 입력해 주시기 바랍니다.",
+          "| AION2 장패드",
+          "| GIGABYTE RTX 5060",
+          "Razer BlackWidow V3 KR (황축)",
+          "정보 입력 기간: 2027년 1월 10일 (일) 23시 59분까지",
+          "정해진 기간 내 개인정보를 입력하지 않을 경우, 당첨이 취소될 수 있습니다.",
+          "본 이벤트는 AION2 이벤트규약 을 따릅니다.",
+          "경품, 일정, 운영 방식은 사정에 따라 변경될 수 있으며, 변경 시 공식 홈페이지로 안내드립니다."
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "notice-6b34621c1252642c842df058",
         "sourceKey": "notice",
