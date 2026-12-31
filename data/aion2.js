@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "aion2": {
     "lastPatchDate": "2026. 12. 30.",
-    "crawledAt": "2026-12-30T21:24:11.999Z",
+    "crawledAt": "2026-12-31T02:42:24.408Z",
     "sinceDate": "2026-11-18",
     "sources": [
       {
@@ -157,6 +157,54 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "notice-6b35aa3a792f576aeb65676e",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "아이온2 공식 공지",
+        "title": "[안내] 2027년 1월 일반 신용카드 무이자 할부 이벤트 (퍼플-PC)",
+        "excerpt": "일반신용카드 무이자할부 이벤트에 대하여 다음과 같이 안내 드립니다.",
+        "url": "https://aion2.plaync.com/ko-kr/board/notice/view?articleId=6b35aa3a792f576aeb65676e",
+        "postedAt": "2026-12-31T01:10:00.001Z",
+        "updatedAt": "2026-12-31T01:10:18.857Z",
+        "date": "2026. 12. 31.",
+        "meta": "2026. 12. 31. 게시",
+        "summary": "일반신용카드 무이자할부 이벤트에 대하여 다음과 같이 안내 드립니다.\n| 1만원 이상 결제 시\n| 2027.1.1~2027.1.31\n| 5만원 이상 결제 시\n| 5만원 이상 결제 시\n| 5만원 이상 결제 시",
+        "analysis": "진행 기간과 참여 조건이 있는 이벤트·시즌 안내가 포함되어 있습니다.\n정확한 세부 조건과 표·이미지 내용은 연결된 공식 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "일반신용카드 무이자할부 이벤트에 대하여 다음과 같이 안내 드립니다.\n| 적용일자\n| 1만원 이상 결제 시",
+            "importantDetails": [
+              "| 1만원 이상 결제 시",
+              "2~3개월 무이자",
+              "| 2027.1.1~2027.1.31",
+              "| 5만원 이상 결제 시",
+              "2~4개월 무이자",
+              "2~6개월 무이자"
+            ]
+          },
+          {
+            "heading": "무이자할부 결제 시 포인트, 마일리지 적립 제외",
+            "summary": "보다 안정적인 결제서비스 제공을 위해 최선을 다하겠습니다.",
+            "importantDetails": [
+              "보다 안정적인 결제서비스 제공을 위해 최선을 다하겠습니다."
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "| 1만원 이상 결제 시",
+          "2~3개월 무이자",
+          "| 2027.1.1~2027.1.31",
+          "| 5만원 이상 결제 시",
+          "2~4개월 무이자",
+          "2~6개월 무이자",
+          "보다 안정적인 결제서비스 제공을 위해 최선을 다하겠습니다."
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "notice-6b34abf0792f576aeb65673a",
         "sourceKey": "notice",
