@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "dokkaebi-world": {
     "lastPatchDate": "2026. 12. 29.",
-    "crawledAt": "2026-12-31T10:55:18.304Z",
+    "crawledAt": "2026-12-31T18:45:39.398Z",
     "sinceDate": "2026-11-24",
     "sources": [
       {
@@ -219,6 +219,37 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "dokkaebi-notice-1245188",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "2027년 정미년, 도사님 새해 복 많이 받으세요!",
+        "excerpt": "2027년 정미년, 도사님 새해 복 많이 받으세요!",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1245188",
+        "postedAt": "2026-12-31T15:00:00+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 31.",
+        "meta": "2026. 12. 31. 게시",
+        "summary": "2027년 정미년, 도사님 새해 복 많이 받으세요!",
+        "analysis": "도깨비의 세계 공식 포럼 원문에서 핵심 문장과 세부 항목을 자동 추출해 정리했습니다.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "2027년 정미년, 도사님 새해 복 많이 받으세요!",
+            "importantDetails": [
+              "2027년 정미년, 도사님 새해 복 많이 받으세요!"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "2027년 정미년, 도사님 새해 복 많이 받으세요!"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "dokkaebi-notice-1245700",
         "gameId": "dokkaebi-world",
