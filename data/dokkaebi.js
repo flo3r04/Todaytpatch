@@ -1,7 +1,7 @@
 window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
   "dokkaebi-world": {
     "lastPatchDate": "2026. 12. 29.",
-    "crawledAt": "2026-12-30T21:24:13.568Z",
+    "crawledAt": "2026-12-31T10:55:18.304Z",
     "sinceDate": "2026-11-24",
     "sources": [
       {
@@ -219,6 +219,141 @@ window.todaypatchGameData = Object.assign(window.todaypatchGameData || {}, {
       "summaryModel": "gemini-3.5-flash-lite"
     },
     "newsItems": [
+      {
+        "id": "dokkaebi-notice-1245700",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "<55차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내",
+        "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1245700",
+        "postedAt": "2026-12-31T08:45:06+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 31.",
+        "meta": "2026. 12. 31. 게시",
+        "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n비정상적인 게임 진행을 한 계정에 대한 조사를 진행하였으며,\n확인된 내용에 따라 계정 영구 제재 및 보호 조치 를 진행하였습니다.\n도깨비의세계를 영리 목적으로 조직적, 집단적인 이용 또는 이를 시도하는 행위는\n정상적으로 게임을 즐기시는 도사님들께 피해를 주고, 게임 내 이용 질서를 저해할 수 있습니다.\n앞으로도 관련 행위에 대한 모니터링과 조사를 지속하고,",
+        "analysis": "운영 정책이나 제재·오류 수정 안내가 포함되어 있으니 세부 항목을 확인해 주세요.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n비정상적인 게임 진행을 한 계정에 대한 조사를 진행하였으며,\n확인된 내용에 따라 계정 영구 제재 및 보호 조치 를 진행하였습니다.",
+            "importantDetails": [
+              "📢 <55차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내"
+            ]
+          },
+          {
+            "heading": "1. 조치일",
+            "summary": "2026년 12월 31일(목)",
+            "importantDetails": [
+              "2026년 12월 31일(목)"
+            ]
+          },
+          {
+            "heading": "2. 조치 내용",
+            "summary": "영구 제재: 1,205개\n보호 조치: 1,500개",
+            "importantDetails": [
+              "영구 제재: 1,205개",
+              "보호 조치: 1,500개"
+            ]
+          },
+          {
+            "heading": "3. 조치 사유",
+            "summary": "[카카오게임즈 운영정책 위반]\n⁘ 제재 및 보호 조치 내역\n| 비정상적인 게임 진행",
+            "importantDetails": [
+              "[카카오게임즈 운영정책 위반]",
+              "⁘ 제재 및 보호 조치 내역",
+              "| 비정상적인 게임 진행",
+              "계정 보호 조치",
+              "| 도용 및 해킹 방지를 위한 임시 잠금"
+            ]
+          }
+        ],
+        "events": [],
+        "keyPoints": [
+          "📢 <55차> 비정상적인 게임 진행 관련 계정 제재 및 보호 조치 안내",
+          "2026년 12월 31일(목)",
+          "영구 제재: 1,205개",
+          "보호 조치: 1,500개",
+          "[카카오게임즈 운영정책 위반]",
+          "⁘ 제재 및 보호 조치 내역",
+          "| 비정상적인 게임 진행",
+          "계정 보호 조치",
+          "| 도용 및 해킹 방지를 위한 임시 잠금"
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
+      {
+        "id": "dokkaebi-notice-1245621",
+        "gameId": "dokkaebi-world",
+        "sourceKey": "notice",
+        "category": "공지",
+        "source": "도깨비의 세계 공식 공지",
+        "title": "2027년 1월 1일(금) 11:00 소통 라이브 방송 안내",
+        "excerpt": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.",
+        "url": "https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=1245621",
+        "postedAt": "2026-12-31T08:00:00+09:00",
+        "updatedAt": null,
+        "date": "2026. 12. 31.",
+        "meta": "2026. 12. 31. 게시",
+        "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n2027년 붉은 양의 해를 맞아 1월 1일(금) 11:00부터 소통 라이브 방송이 진행됩니다.\n📢 2027년 1월 1일(금) 11:00 소통 라이브 방송 안내\n⁘ 라이브 방송 일정\n2027년 1월 1일(금) 11:00\nⓘ 도깨비의세계 공식 유튜브 채널에서 방송됩니다.",
+        "analysis": "진행 기간과 참여 조건이 있는 공식 이벤트·방송 안내가 포함되어 있습니다.\n정확한 세부 조건과 이미지·표 안내는 연결된 공식 포럼 원문에서 함께 확인하실 수 있습니다.",
+        "sections": [
+          {
+            "heading": "공지 주요 안내",
+            "summary": "'MMORPG의 새로운 차원, 도깨비의세계' 입니다.\n2027년 붉은 양의 해를 맞아 1월 1일(금) 11:00부터 소통 라이브 방송이 진행됩니다.\n📢 2027년 1월 1일(금) 11:00 소통 라이브 방송 안내",
+            "importantDetails": [
+              "2027년 붉은 양의 해를 맞아 1월 1일(금) 11:00부터 소통 라이브 방송이 진행됩니다.",
+              "📢 2027년 1월 1일(금) 11:00 소통 라이브 방송 안내",
+              "2027년 1월 1일(금) 11:00",
+              "2026년 런칭 이후부터 많은 관심과 성원을 보내주셔서 감사드리며,",
+              "2027년도 잘 부탁드리겠습니다."
+            ]
+          }
+        ],
+        "events": [
+          {
+            "title": "2027년 1월 1일(금) 11",
+            "type": "event",
+            "startAt": "2027-01-01T11:00",
+            "endAt": "",
+            "deadlineAt": "",
+            "conditions": [],
+            "reward": "",
+            "details": "2027년 1월 1일(금) 11:00 소통 라이브 방송 안내"
+          },
+          {
+            "title": "2027년 붉은 양의 해를 맞아 1월 1일(금) 11",
+            "type": "event",
+            "startAt": "2027-01-01T11:00",
+            "endAt": "",
+            "deadlineAt": "",
+            "conditions": [],
+            "reward": "",
+            "details": "2027년 붉은 양의 해를 맞아 1월 1일(금) 11:00부터 소통 라이브 방송이 진행됩니다."
+          },
+          {
+            "title": "📢 2027년 1월 1일(금) 11",
+            "type": "event",
+            "startAt": "2027-01-01T11:00",
+            "endAt": "",
+            "deadlineAt": "",
+            "conditions": [],
+            "reward": "",
+            "details": "📢 2027년 1월 1일(금) 11:00 소통 라이브 방송 안내"
+          }
+        ],
+        "keyPoints": [
+          "2027년 붉은 양의 해를 맞아 1월 1일(금) 11:00부터 소통 라이브 방송이 진행됩니다.",
+          "📢 2027년 1월 1일(금) 11:00 소통 라이브 방송 안내",
+          "2027년 1월 1일(금) 11:00",
+          "2026년 런칭 이후부터 많은 관심과 성원을 보내주셔서 감사드리며,",
+          "2027년도 잘 부탁드리겠습니다."
+        ],
+        "summaryProvider": "local-fallback",
+        "summaryModel": "rule-based-extractor"
+      },
       {
         "id": "dokkaebi-notice-1245499",
         "gameId": "dokkaebi-world",
